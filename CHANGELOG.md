@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.9.1 (2026-12-17)
+
+- 适配 AstrBot 4.30.5 官方插件间服务（`context.service`）：发布 `special-days` 服务（`today_matches` / `today_summary` / `has_solemn_today`）与类型存根，供 `inner_habitat` 等插件读取当日特殊日程。
+
 ## 0.9.0
 
 - 新增法定节假日自动抓取（NateScarlet/holiday-cn）；

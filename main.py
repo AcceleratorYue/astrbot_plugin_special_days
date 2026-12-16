@@ -21,6 +21,40 @@ from astrbot.api.event import AstrMessageEvent, filter
 from astrbot.api.provider import ProviderRequest
 from astrbot.api.star import Context, Star, StarTools
 
+try:
+    from .service_compat import provide_services
+    from .service_protocol import SpecialDaysService
+except ImportError:  # pragma: no cover
+    from service_compat import provide_services  # type: ignore[no-redef]
+    from service_protocol import SpecialDaysService  # type: ignore[no-redef]
+
+
+class _SpecialDaysServiceImpl:
+    def __init__(self, plugin: "SpecialDaysPlugin") -> None:
+        self._plugin = plugin
+
+    async def today_matches(self, scope_umo: str = "") -> list[dict[str, Any]]:
+        current = self._plugin._now_date()
+        return [dict(x) for x in self._plugin._matches(current, str(scope_umo or ""))]
+
+    async def today_summary(self, scope_umo: str = "") -> str:
+        current = self._plugin._now_date()
+        matches = self._plugin._matches(current, str(scope_umo or ""))
+        if not matches:
+            return ""
+        return build_prompt_block(
+            matches,
+            current=current,
+            max_days=self._plugin._cfg_int("max_days", 3),
+            suppress_meme_on_solemn=self._plugin._cfg_bool("suppress_meme_on_solemn", True),
+            custom_overrides_builtin=self._plugin._cfg_bool("custom_overrides_builtin", True),
+        )
+
+    async def has_solemn_today(self, scope_umo: str = "") -> bool:
+        current = self._plugin._now_date()
+        matches = self._plugin._matches(current, str(scope_umo or ""))
+        return any(normalize_tone(item.get("tone")) == "solemn" for item in matches)
+
 from astrbot.api.web import json_response, request
 
 from .core.builtin import load_builtin_dir, match_builtin
@@ -42,7 +76,7 @@ from .core.store import CustomDayStore
 
 PLUGIN_NAME = "astrbot_plugin_special_days"
 LOG = f"[{PLUGIN_NAME}]"
-VERSION = "0.9.0"
+VERSION = "0.9.1"
 
 _HELP = """特殊日程用法：
 /特殊日 今天
@@ -100,6 +134,7 @@ class SpecialDaysPlugin(Star):
         )
 
     async def initialize(self) -> None:
+        provide_services(self.context, (SpecialDaysService, _SpecialDaysServiceImpl(self)))
         """插件启用后后台更新法定节假日数据，失败不影响启动。"""
         if not self._cfg_bool("holiday_auto_update", True):
             return
