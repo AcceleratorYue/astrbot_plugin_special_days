@@ -13,3 +13,6 @@ audit.log
 .ruff_cache/
 .idea/
 .vscode/
+/data/cmd_config.json
+/data/t2i_templates/
+/data/temp/

@@ -31,11 +31,39 @@ class StoreTests(unittest.TestCase):
         self.assertIsNotNone(self.store.get(created["id"]))
         listed = self.store.list_for_scope("umo-A")
         self.assertEqual([item["id"] for item in listed], [created["id"]])
-        # 其他会话看不到
         self.assertEqual(self.store.list_for_scope("umo-B"), [])
 
         self.assertTrue(self.store.delete(created["id"], "umo-A"))
         self.assertIsNone(self.store.get(created["id"]))
+
+    def test_disabled_items_visibility_and_export(self):
+        created = self.store.add(
+            name="停用项", rule="10-17", scope_umo="", tone="celebration", enabled=False
+        )
+        # 注入路径默认排除停用项
+        self.assertEqual(self.store.list_for_scope(""), [])
+        # 管理路径可见
+        self.assertEqual([x["id"] for x in self.store.list_exact_scope("", include_disabled=True)], [created["id"]])
+        self.assertEqual([x["id"] for x in self.store.list_all()], [created["id"]])
+        # 导出含停用项
+        exported = self.store.export_scope("", include_disabled=True)
+        self.assertEqual(len(exported), 1)
+        self.assertFalse(exported[0]["enabled"])
+
+    def test_import_dedups_disabled_and_allows_session_override_global(self):
+        self.store.add(name="星澜的生日", rule="10-17", scope_umo="", enabled=False)
+        # 导入同 scope 的同名同规则（即使原条停用）应跳过
+        dup = self.store.import_days([{"name": "星澜的生日", "rule": "10-17", "enabled": "false"}], "")
+        self.assertEqual(len(dup["imported"]), 0)
+        self.assertEqual(dup["skipped"], 1)
+
+        # 不同会话可导入覆盖全局的同名同规则日程；且字符串 "false" 正确解析为 False
+        res = self.store.import_days(
+            [{"name": "星澜的生日", "rule": "10-17", "tone": "celebration", "enabled": "false"}],
+            "umo-A",
+        )
+        self.assertEqual(len(res["imported"]), 1)
+        self.assertFalse(res["imported"][0]["enabled"])
 
     def test_update(self):
         created = self.store.add(name="旧名字", rule="7-21", scope_umo="umo-A")
@@ -44,7 +72,7 @@ class StoreTests(unittest.TestCase):
             "umo-A",
             name="新名字",
             rule="5月第2个周日",
-            tone="festive",
+            tone="celebration",
             description="改过了",
             priority=70,
             enabled=False,
@@ -52,8 +80,10 @@ class StoreTests(unittest.TestCase):
         self.assertIsNotNone(updated)
         self.assertEqual(updated["name"], "新名字")
         self.assertEqual(updated["rule"]["type"], "nth_weekday")
-        self.assertEqual(updated["tone"], "festive")
+        self.assertEqual(updated["tone"], "celebration")
         self.assertFalse(updated["enabled"])
+        cleared = self.store.update(created["id"], "umo-A", description="")
+        self.assertEqual(cleared["description"], "")
 
     def test_update_wrong_scope(self):
         created = self.store.add(name="本会话", rule="7-21", scope_umo="umo-A")
@@ -108,10 +138,11 @@ class StoreTests(unittest.TestCase):
         again = CustomDayStore(Path(self.tmp.name) / "days.db")
         self.assertIsNotNone(again.get(created["id"]))
 
-    def test_delete_wrong_scope(self):
+    def test_delete_wrong_scope_and_admin_any_scope(self):
         created = self.store.add(name="本会话", rule="7-21", scope_umo="umo-A")
         self.assertFalse(self.store.delete(created["id"], "umo-B"))
-        self.assertTrue(self.store.delete(created["id"], "umo-A"))
+        self.assertTrue(self.store.delete(created["id"], scope_umo=None))
+        self.assertIsNone(self.store.get(created["id"]))
 
 
 if __name__ == "__main__":

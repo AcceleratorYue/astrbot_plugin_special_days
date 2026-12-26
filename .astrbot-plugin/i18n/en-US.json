@@ -1,4 +1,14 @@
 {
+  "metadata": {
+    "display_name": "What's Special Today",
+    "short_desc": "Lightweight context hints for holidays, birthdays, memorials, meme days, and custom dates."
+  },
+  "views": {
+    "special_days": {
+      "title": "What's Special Today",
+      "description": "Manage global and session custom days, preview today's injected block, check upcoming days, and refresh holiday cache."
+    }
+  },
   "pages": {
     "special_days": "What's Special Today"
   }

@@ -46,7 +46,6 @@ def parse_holiday_payload(payload: Any) -> list[dict[str, Any]]:
             continue
         name = str(raw_name or "").strip() or "节假日"
         is_off = bool(raw_off)
-        # 同一天同一状态只保留一条（不同数据源可能重复）
         safe_name = "".join(name.split())[:20]
         day_id = f"cn_{day.isoformat()}_{safe_name}_{'off' if is_off else 'work'}"
         if day_id in seen:
@@ -59,7 +58,7 @@ def parse_holiday_payload(payload: Any) -> list[dict[str, Any]]:
                 "rule": {"type": "one_time", "date": day.isoformat()},
                 "tone": "festive" if is_off else "neutral",
                 "description": (
-                    "法定假期（自动更新）；按当前语境自然提及，不要主动播报。"
+                    "中国法定节假日，适合自然聊到放假或休息安排。"
                     if is_off
                     else "调休补班日，可以自然提醒今天要上班。"
                 ),
@@ -69,7 +68,7 @@ def parse_holiday_payload(payload: Any) -> list[dict[str, Any]]:
                 "scope_umo": "",
             }
         )
-    return sorted(result, key=lambda item: item["rule"]["date"])
+    return sorted(result, key=lambda item: (item["rule"]["date"], item["id"]))
 
 
 def _is_cn_holiday(item: dict[str, Any]) -> bool:
@@ -80,7 +79,7 @@ def _is_cn_holiday(item: dict[str, Any]) -> bool:
 def merge_builtin_days(
     base: list[dict[str, Any]], extra: list[dict[str, Any]]
 ) -> list[dict[str, Any]]:
-    """动态抓取按日期覆盖内置节假日；同一日期只保留数据源的一条。"""
+    """动态抓取按日期覆盖内置节假日；同日不同名的法定节假日均保留。"""
     dynamic_dates = {
         str((item.get("rule") or {}).get("date") or "")
         for item in extra
@@ -89,32 +88,39 @@ def merge_builtin_days(
     result = [
         item
         for item in base
-        if not (_is_cn_holiday(item) and str((item.get("rule") or {}).get("date") or "") in dynamic_dates)
+        if not (
+            _is_cn_holiday(item)
+            and str((item.get("rule") or {}).get("date") or "") in dynamic_dates
+        )
     ]
-    seen_dates: set[str] = set()
+    seen_keys: set[tuple[str, str]] = set()
     for item in extra:
         if not _is_cn_holiday(item):
             result.append(item)
             continue
         day_text = str((item.get("rule") or {}).get("date") or "")
-        if day_text in seen_dates:
+        norm_name = "".join(str(item.get("name") or "").casefold().split())
+        key = (day_text, norm_name)
+        if key in seen_keys:
             continue
-        seen_dates.add(day_text)
+        seen_keys.add(key)
         result.append(item)
     return result
 
 
-def load_cache(path: str | Path) -> list[dict[str, Any]]:
+def load_cache_meta(path: str | Path) -> tuple[list[dict[str, Any]], str]:
+    """读取缓存日程列表及 updated ISO 时间戳。"""
     cache_path = Path(path)
     if not cache_path.is_file():
-        return []
+        return [], ""
     try:
         payload = json.loads(cache_path.read_text(encoding="utf-8"))
     except Exception:
-        return []
+        return [], ""
+    updated = str(payload.get("updated") or "") if isinstance(payload, dict) else ""
     days = payload.get("days") if isinstance(payload, dict) else payload
     if not isinstance(days, list):
-        return []
+        return [], updated
     result: list[dict[str, Any]] = []
     for item in days:
         if not isinstance(item, dict):
@@ -135,7 +141,12 @@ def load_cache(path: str | Path) -> list[dict[str, Any]]:
                 "scope_umo": "",
             }
         )
-    return [item for item in result if item["id"] and item["name"]]
+    return [item for item in result if item["id"] and item["name"]], updated
+
+
+def load_cache(path: str | Path) -> list[dict[str, Any]]:
+    days, _updated = load_cache_meta(path)
+    return days
 
 
 def save_cache(path: str | Path, days: list[dict[str, Any]]) -> None:
@@ -145,7 +156,7 @@ def save_cache(path: str | Path, days: list[dict[str, Any]]) -> None:
         "version": 1,
         "source": "NateScarlet/holiday-cn",
         "updated": datetime.now(timezone.utc).isoformat(timespec="seconds"),
-        "days": sorted(days, key=lambda item: item["rule"]["date"]),
+        "days": sorted(days, key=lambda item: (item["rule"]["date"], item["id"])),
     }
     cache_path.write_text(
         json.dumps(payload, ensure_ascii=False, indent=2) + "\n",

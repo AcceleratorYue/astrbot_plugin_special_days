@@ -1,4 +1,14 @@
 {
+  "metadata": {
+    "display_name": "今天是什么日子",
+    "short_desc": "节假日、生日/庆祝日、纪念日、玩梗日与自定义日程的轻量提示，命中当天才注入。"
+  },
+  "views": {
+    "special_days": {
+      "title": "今天是什么日子",
+      "description": "管理全局与会话自定义日程、查看今日注入预览、未来 14 天预告与节假日缓存状态。"
+    }
+  },
   "pages": {
     "special_days": "今天是什么日子"
   }

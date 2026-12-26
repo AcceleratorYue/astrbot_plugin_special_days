@@ -9,13 +9,23 @@
     "description": "启用内置日程",
     "type": "bool",
     "default": true,
-    "hint": "内置节假日、纪念日、玩梗日（data/builtin_days.json）。"
+    "hint": "内置节假日、纪念日、玩梗日（data/*.json）。"
   },
   "timezone": {
     "description": "时区",
     "type": "string",
     "default": "Asia/Shanghai",
-    "hint": "按该时区判断“今天”；默认 Asia/Shanghai。"
+    "hint": "按该时区判断“今天”；保存后即时生效，默认 Asia/Shanghai。"
+  },
+  "inject_mode": {
+    "description": "注入位置",
+    "type": "string",
+    "default": "system_prompt",
+    "options": [
+      "system_prompt",
+      "temp_user"
+    ],
+    "hint": "system_prompt=追加到系统提示词末尾（兼容旧版）；temp_user=作为临时用户消息块注入（不落历史，保持 system_prompt 缓存前缀稳定）。"
   },
   "max_days": {
     "description": "每次最多注入几条",
@@ -42,13 +52,13 @@
     "description": "允许普通用户维护本会话自定义日程",
     "type": "bool",
     "default": true,
-    "hint": "关闭后只有管理员能通过指令添加/删除；自定义日程只影响当前会话。"
+    "hint": "关闭后只有管理员能通过指令或工具添加/删除；自定义日程只影响当前会话。"
   },
   "suppress_meme_on_solemn": {
     "description": "纪念日压制玩梗日",
     "type": "bool",
     "default": true,
-    "hint": "同一天出现 solemn 纪念日时，自动丢弃 meme 玩梗日，避免不当玩笑。"
+    "hint": "同一天出现 solemn 纪念/庄重日时，自动丢弃 meme 玩梗日，避免不当玩笑。"
   },
   "custom_overrides_builtin": {
     "description": "自定义同日同名覆盖内置",
@@ -72,12 +82,12 @@
     "description": "自动更新法定节假日",
     "type": "bool",
     "default": true,
-    "hint": "启动后后台抓取当年/前后一年 holiday-cn 数据，失败时继续使用内置/缓存。"
+    "hint": "启动后若缓存超过 24 小时或缺少当年/明年数据，则后台抓取 holiday-cn 数据；失败时继续使用内置/缓存。"
   },
   "holiday_update_url": {
     "description": "节假日数据 URL 模板",
     "type": "string",
     "default": "",
-    "hint": "留空使用 NateScarlet/holiday-cn；可用 {year} 占位符。"
+    "hint": "留空使用 NateScarlet/holiday-cn；仅支持 http/https，可用 {year} 占位符。"
   }
 }

@@ -6,6 +6,7 @@ from pathlib import Path
 
 from core.holiday import (
     load_cache,
+    load_cache_meta,
     merge_builtin_days,
     parse_holiday_payload,
     save_cache,
@@ -72,27 +73,21 @@ class HolidayTests(unittest.TestCase):
         self.assertEqual(holiday["source"], "holiday_cn")
         self.assertTrue(any(item["id"] == "halloween" for item in merged))
 
-    def test_merge_preserves_same_date_names(self):
-        base = [
+    def test_merge_preserves_same_date_diff_names_in_extra(self):
+        extra = parse_holiday_payload(
             {
-                "id": "cn_2025-10-01_国庆节_off",
-                "name": "国庆节",
-                "rule": {"type": "one_time", "date": "2025-10-01"},
-                "tone": "festive",
-                "source": "builtin",
-            },
-            {
-                "id": "cn_2025-10-01_中秋节_off",
-                "name": "中秋节",
-                "rule": {"type": "one_time", "date": "2025-10-01"},
-                "tone": "festive",
-                "source": "builtin",
-            },
-        ]
-        merged = merge_builtin_days(base, [])
+                "days": [
+                    {"name": "国庆节", "date": "2025-10-01", "isOffDay": True},
+                    {"name": "中秋节", "date": "2025-10-01", "isOffDay": True},
+                    {"name": "中秋节", "date": "2025-10-01", "isOffDay": True},
+                ]
+            }
+        )
+        merged = merge_builtin_days([], extra)
         self.assertEqual(len(merged), 2)
+        self.assertEqual({x["name"] for x in merged}, {"国庆节", "中秋节"})
 
-    def test_cache_roundtrip(self):
+    def test_cache_roundtrip_and_meta(self):
         items = parse_holiday_payload(
             {"days": [{"name": "春节", "date": "2027-02-06", "isOffDay": True}]}
         )
@@ -100,7 +95,10 @@ class HolidayTests(unittest.TestCase):
             path = Path(td) / "holidays.json"
             save_cache(path, items)
             loaded = load_cache(path)
+            loaded2, updated = load_cache_meta(path)
         self.assertEqual(len(loaded), 1)
+        self.assertEqual(len(loaded2), 1)
+        self.assertTrue(updated)
         self.assertEqual(loaded[0]["name"], "春节")
         self.assertEqual(loaded[0]["source"], "holiday_cn")
 

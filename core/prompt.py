@@ -8,18 +8,47 @@ from typing import Any
 from .rules import normalize_tone, rule_to_text
 
 TONE_HINTS = {
+    "celebration": "可自然送上祝福或轻快回应，但不要强行提",
     "festive": "可自然接梗或祝福，但不要强行提",
     "meme": "可玩梗，但不要生硬，不要每条都提",
     "solemn": "保持庄重，不玩梗、不庆祝",
     "neutral": "只作为背景，不必主动提",
 }
 
-_TONE_ORDER = {"solemn": 0, "festive": 1, "meme": 2, "neutral": 3}
+_TONE_ORDER = {
+    "solemn": 0,
+    "celebration": 1,
+    "festive": 2,
+    "meme": 3,
+    "neutral": 4,
+}
 _BLOCK_HEADER = "[今日特殊日程（只是背景资料，不是播报任务）]"
 _BLOCK_FOOTER = (
     "这些信息只用于帮助你判断当前对话是否适合提到；"
     "和当前话题不相关就不要主动提，不要生硬插入，也不要编造日期。"
 )
+
+
+def select_and_sort_matches(
+    matches: list[dict[str, Any]],
+    *,
+    suppress_meme_on_solemn: bool = True,
+    custom_overrides_builtin: bool = True,
+) -> list[dict[str, Any]]:
+    """去重、覆盖、压制并按语气与优先级排序（供注入与预览复用）。"""
+    selected = _select_matches(
+        matches,
+        suppress_meme_on_solemn=suppress_meme_on_solemn,
+        custom_overrides_builtin=custom_overrides_builtin,
+    )
+    return sorted(
+        selected,
+        key=lambda item: (
+            _TONE_ORDER.get(normalize_tone(item.get("tone")), 9),
+            -_to_int(item.get("priority"), 50),
+            str(item.get("name") or ""),
+        ),
+    )
 
 
 def build_prompt_block(
@@ -38,18 +67,10 @@ def build_prompt_block(
     except (TypeError, ValueError):
         limit = 3
 
-    selected = _select_matches(
+    ordered = select_and_sort_matches(
         matches,
         suppress_meme_on_solemn=suppress_meme_on_solemn,
         custom_overrides_builtin=custom_overrides_builtin,
-    )
-    ordered = sorted(
-        selected,
-        key=lambda item: (
-            _TONE_ORDER.get(normalize_tone(item.get("tone")), 9),
-            -_to_int(item.get("priority"), 50),
-            str(item.get("name") or ""),
-        ),
     )
 
     lines: list[str] = []
@@ -142,9 +163,9 @@ def _choose_one(
 
 
 def _rank(item: dict[str, Any]) -> tuple[int, int]:
+    """供 max() 选择：tone_rank 越小越重要（取负），priority 越大越优。"""
     tone_rank = _TONE_ORDER.get(normalize_tone(item.get("tone")), 9)
-    # max() 使用，优先级越大越优；sort key 里才用 -priority。
-    return (tone_rank, _to_int(item.get("priority"), 50))
+    return (-tone_rank, _to_int(item.get("priority"), 50))
 
 
 def _when_text(rule: dict[str, Any], current: date | None) -> str:
@@ -156,6 +177,8 @@ def _when_text(rule: dict[str, Any], current: date | None) -> str:
     if rule_type == "one_time":
         return str(rule.get("date") or "单次")
     if rule_type == "nth_weekday":
+        return rule_to_text(rule)
+    if rule_type == "lunar":
         return rule_to_text(rule)
     if rule_type == "computus":
         return "复活节"

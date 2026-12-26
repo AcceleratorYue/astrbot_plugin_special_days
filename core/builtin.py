@@ -36,6 +36,12 @@ def load_builtin(path: str | Path) -> list[dict[str, Any]]:
             rule = parse_rule(item.get("rule") or {})
         except ValueError as exc:
             raise BuiltinError(f"内置日程 {day_id} 的规则非法: {exc}") from exc
+        raw_source = str(item.get("source") or "").strip()
+        source = raw_source or (
+            "holiday_cn"
+            if day_id.startswith("cn_")
+            else ("lunar" if day_id.startswith("lunar_") else "builtin")
+        )
         days.append(
             {
                 "id": day_id,
@@ -45,7 +51,7 @@ def load_builtin(path: str | Path) -> list[dict[str, Any]]:
                 "description": str(item.get("description") or "").strip(),
                 "priority": _to_int(item.get("priority"), 50),
                 "enabled": bool(item.get("enabled", True)),
-                "source": "builtin",
+                "source": source,
                 "scope_umo": "",
             }
         )
@@ -53,7 +59,7 @@ def load_builtin(path: str | Path) -> list[dict[str, Any]]:
 
 
 def load_builtin_dir(directory: str | Path) -> list[dict[str, Any]]:
-    """加载 data 目录下的全部内置日程文件（M1 + M2 数据）。"""
+    """加载 data 目录下的全部内置日程文件。"""
     root = Path(directory)
     files = (
         "builtin_days.json",

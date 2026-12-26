@@ -11,8 +11,8 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 DIST = ROOT / "dist"
-EXCLUDE_DIRS = {"tests", "scripts", "dist", "__pycache__", ".git"}
-EXCLUDE_FILES = {"audit.log", "special_days.db", ".gitignore", ".gitattributes"}
+EXCLUDE_DIRS = {"tests", "scripts", "dist", "__pycache__", ".git", ".github", "t2i_templates", "temp"}
+EXCLUDE_FILES = {"audit.log", "special_days.db", "cmd_config.json", ".gitignore", ".gitattributes"}
 
 
 def read_version() -> str:

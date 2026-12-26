@@ -1,11 +1,10 @@
 import sys
 import unittest
-from datetime import date
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
-from core.prompt import build_prompt_block  # noqa: E402
+from core.prompt import build_prompt_block, select_and_sort_matches  # noqa: E402
 
 
 def day(name, tone="neutral", desc="", priority=50, rule=None, source="builtin", day_id=None):
@@ -40,14 +39,34 @@ class PromptTests(unittest.TestCase):
         self.assertIn("汶川地震纪念日", block)
         self.assertNotIn("疯狂星期四", block)
 
+    def test_celebration_does_not_suppress_meme_or_trigger_solemn_warning(self):
+        items = [
+            day("星澜的生日", "celebration", "生日快乐", priority=80, source="custom", day_id="bday"),
+            day("疯狂星期四", "meme", priority=50, day_id="kfc"),
+        ]
+        block = build_prompt_block(items)
+        lines = [x for x in block.splitlines() if x.startswith("- ")]
+        self.assertIn("星澜的生日", lines[0])
+        self.assertIn("疯狂星期四", lines[1])
+        self.assertNotIn("保持庄重", block)
+        self.assertIn("送上祝福", block)
+
+    def test_rank_prefers_important_tone_over_neutral(self):
+        items = [
+            day("国庆节", "neutral", "普通描述", priority=90, source="holiday_cn", day_id="h1"),
+            day("国庆节", "festive", "节日描述", priority=60, source="builtin", day_id="b1"),
+        ]
+        ordered = select_and_sort_matches(items)
+        self.assertEqual(len(ordered), 1)
+        self.assertEqual(ordered[0]["tone"], "festive")
+        self.assertEqual(ordered[0]["description"], "节日描述")
+
     def test_solemn_suppression_can_disable(self):
         items = [
             day("汶川地震纪念日", "solemn", priority=100, day_id="a"),
             day("疯狂星期四", "meme", priority=80, day_id="b"),
         ]
-        block = build_prompt_block(
-            items, suppress_meme_on_solemn=False
-        )
+        block = build_prompt_block(items, suppress_meme_on_solemn=False)
         self.assertIn("汶川地震纪念日", block)
         self.assertIn("疯狂星期四", block)
 
@@ -120,7 +139,6 @@ class PromptTests(unittest.TestCase):
         self.assertEqual(block.count("- "), 1)
 
     def test_dedup_same_name_across_sources(self):
-        # 内置公历“国庆节”和 holiday-cn 的 one_time 条目同日同名时只保留一条。
         a = day("国庆节", "festive", priority=60, day_id="solar_1001")
         b = day(
             "国庆节",

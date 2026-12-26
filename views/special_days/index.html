@@ -3,195 +3,171 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>今天是什么日子 · 全局日程</title>
-  <style>
-    :root { color-scheme: light dark; --bg:#f6f7fb; --card:#fff; --text:#1f2430; --muted:#687083; --line:#e4e7ef; --accent:#5b6cff; --danger:#d54a4a; }
-    html[data-theme="dark"] { --bg:#171922; --card:#222633; --text:#eef0f7; --muted:#9aa3b5; --line:#343a4b; --accent:#8290ff; --danger:#ff7070; }
-    * { box-sizing: border-box; }
-    body { margin:0; background:var(--bg); color:var(--text); font:14px/1.6 system-ui, "Microsoft YaHei", sans-serif; }
-    main { max-width: 980px; margin: 0 auto; padding: 28px 18px 64px; }
-    h1 { font-size: 22px; margin: 0 0 6px; }
-    .sub { color:var(--muted); margin-bottom: 18px; }
-    .card { background:var(--card); border:1px solid var(--line); border-radius:12px; padding:18px; margin-bottom:16px; }
-    .row { display:flex; gap:10px; flex-wrap:wrap; }
-    .row > * { flex:1 1 180px; }
-    label { display:block; font-size:12px; color:var(--muted); margin:0 0 4px; }
-    input, select, textarea, button { font:inherit; }
-    input, select, textarea { width:100%; padding:9px 10px; border:1px solid var(--line); border-radius:8px; background:var(--bg); color:var(--text); }
-    textarea { min-height:90px; resize:vertical; font-family: ui-monospace, Consolas, monospace; font-size:12px; }
-    button { padding:8px 13px; border:1px solid var(--line); border-radius:8px; background:var(--card); color:var(--text); cursor:pointer; }
-    button.primary { background:var(--accent); border-color:var(--accent); color:#fff; }
-    button.danger { color:var(--danger); }
-    table { width:100%; border-collapse:collapse; font-size:13px; }
-    th, td { text-align:left; padding:8px 6px; border-bottom:1px solid var(--line); vertical-align:top; }
-    th { color:var(--muted); font-weight:500; font-size:12px; }
-    .muted { color:var(--muted); }
-    .pill { display:inline-block; padding:1px 7px; border-radius:99px; background:var(--bg); border:1px solid var(--line); font-size:12px; }
-    .toast { min-height:20px; color:var(--muted); margin-top:8px; }
-    .error { color:var(--danger); }
-    .actions { white-space:nowrap; }
-    .actions button { padding:4px 8px; font-size:12px; }
-    #empty { color:var(--muted); padding:12px 0; }
-  </style>
+  <meta name="color-scheme" content="light dark" />
+  <title>今天是什么日子 · 日程管理</title>
+  <link rel="stylesheet" href="./style.css" />
 </head>
 <body>
-<main>
-  <h1>今天是什么日子 · 全局管理</h1>
-  <div class="sub">这里维护<strong>全局</strong>自定义日程。会话内的日程请用 <code>/特殊日</code> 指令或让 Bot 调用工具。</div>
-
-  <div class="card">
-    <div class="row">
-      <div><label>版本</label><span id="version" class="muted">-</span></div>
-      <div><label>内置日程</label><span id="builtin" class="muted">-</span></div>
-      <div><label>时区</label><span id="timezone" class="muted">-</span></div>
+<main class="container">
+  <header class="header">
+    <div>
+      <h1 data-i18n="title">今天是什么日子 · 日程管理</h1>
+      <p class="sub">维护全局与会话自定义日程，查看今日命中预览、近期日程与法定节假日缓存。</p>
     </div>
-  </div>
+    <div class="header-actions">
+      <button id="refresh-holidays" type="button">刷新节假日</button>
+      <button id="refresh" type="button">刷新列表</button>
+    </div>
+  </header>
 
-  <div class="card">
-    <h2 style="font-size:16px;margin:0 0 12px">新增 / 编辑（全局）</h2>
+  <section class="stats-grid" aria-label="插件状态">
+    <div class="stat-card">
+      <span class="stat-label">版本</span>
+      <strong id="version">-</strong>
+    </div>
+    <div class="stat-card">
+      <span class="stat-label">内置日程</span>
+      <strong id="builtin">-</strong>
+    </div>
+    <div class="stat-card">
+      <span class="stat-label">今天 / 时区</span>
+      <strong id="today-tz">-</strong>
+    </div>
+    <div class="stat-card">
+      <span class="stat-label">节假日覆盖</span>
+      <strong id="holiday-years">-</strong>
+      <small id="holiday-updated" class="muted"></small>
+    </div>
+  </section>
+
+  <section class="card">
+    <div class="card-head">
+      <h2>今日注入预览</h2>
+      <span class="muted small">按当前配置（含纪念日压制与截断）生成的实际背景块</span>
+    </div>
+    <pre id="today-preview" class="preview-box">加载中…</pre>
+  </section>
+
+  <section class="card" id="editor-card">
+    <div class="card-head">
+      <h2 id="editor-title">新增自定义日程</h2>
+      <span id="editing-badge" class="pill pill-accent" hidden></span>
+    </div>
     <input type="hidden" id="day-id" />
-    <div class="row">
-      <div><label>名称</label><input id="name" placeholder="例如 0721" maxlength="40" /></div>
-      <div><label>日期规则</label><input id="date" placeholder="7-21 / 5月第2个周日 / 复活节" /></div>
-      <div><label>语气</label>
+    <div class="form-grid">
+      <div>
+        <label for="name">名称</label>
+        <input id="name" placeholder="例如 星澜的生日" maxlength="40" />
+      </div>
+      <div>
+        <label for="date">日期规则</label>
+        <input id="date" placeholder="10-17 / 5月第2个周日 / 5月最后一个周一 / 复活节 / 2026-11-11" />
+      </div>
+      <div>
+        <label for="tone">语气分类</label>
         <select id="tone">
-          <option value="neutral">neutral · 普通</option>
+          <option value="celebration">celebration · 庆祝/生日</option>
           <option value="festive">festive · 节日</option>
           <option value="meme">meme · 玩梗</option>
-          <option value="solemn">solemn · 纪念</option>
+          <option value="solemn">solemn · 纪念/庄重</option>
+          <option value="neutral">neutral · 普通</option>
         </select>
       </div>
-      <div><label>启用</label>
-        <select id="enabled"><option value="true">启用</option><option value="false">停用</option></select>
+      <div>
+        <label for="priority">优先级（越大越靠前）</label>
+        <input id="priority" type="number" min="0" max="999" step="1" value="50" />
+      </div>
+      <div>
+        <label for="scope_umo">作用域（留空为全局）</label>
+        <input id="scope_umo" placeholder="留空=全局，或填会话 UMO" />
+      </div>
+      <div>
+        <label for="enabled">启用状态</label>
+        <select id="enabled">
+          <option value="true">启用</option>
+          <option value="false">停用</option>
+        </select>
       </div>
     </div>
-    <div style="margin-top:10px"><label>描述（最多 160 字）</label><input id="description" maxlength="160" placeholder="给模型看的简短背景" /></div>
-    <div class="row" style="margin-top:12px">
-      <div><button class="primary" id="save">保存</button> <button id="reset">清空表单</button></div>
-      <div class="toast" id="toast"></div>
+    <div class="field-full">
+      <label for="description">描述（最多 160 字，给模型看的简短背景）</label>
+      <input id="description" maxlength="160" placeholder="例如 今天是星澜的生日！" />
     </div>
-  </div>
+    <div class="form-actions">
+      <button class="primary" id="save" type="button">保存</button>
+      <button id="reset" type="button">清空 / 取消编辑</button>
+      <span class="toast" id="toast" role="status" aria-live="polite"></span>
+    </div>
+  </section>
 
-  <div class="card">
-    <div style="display:flex;justify-content:space-between;gap:10px;align-items:center;flex-wrap:wrap">
-      <h2 style="font-size:16px;margin:0">全局自定义日程</h2>
-      <div><button id="refresh">刷新</button> <button id="export">导出 JSON</button></div>
+  <section class="card">
+    <div class="card-head">
+      <div class="tabs" role="tablist">
+        <button class="tab active" data-tab="all" type="button">全部 (<span id="count-all">0</span>)</button>
+        <button class="tab" data-tab="global" type="button">全局 (<span id="count-global">0</span>)</button>
+        <button class="tab" data-tab="session" type="button">会话 (<span id="count-session">0</span>)</button>
+      </div>
+      <div class="toolbar">
+        <input id="search" class="search-input" placeholder="搜索名称 / 规则 / 描述…" />
+        <button id="export-global" type="button">导出全局</button>
+        <button id="export-all" type="button">导出全部</button>
+      </div>
     </div>
-    <div id="empty" hidden>还没有全局自定义日程。</div>
-    <table>
-      <thead><tr><th>名称</th><th>规则</th><th>语气</th><th>描述</th><th>状态</th><th>操作</th></tr></thead>
-      <tbody id="rows"></tbody>
-    </table>
-  </div>
 
-  <div class="card">
-    <h2 style="font-size:16px;margin:0 0 8px">导入 JSON</h2>
-    <textarea id="import-data" placeholder='粘贴 /特殊日 导出的 JSON，或 {"version":1,"days":[...]}'></textarea>
-    <div class="row" style="margin-top:10px">
-      <div><button id="import">导入到全局</button></div>
-      <div class="toast" id="import-toast"></div>
+    <div id="empty" class="empty" hidden>暂无匹配的自定义日程。</div>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>名称</th>
+            <th>作用域</th>
+            <th>规则</th>
+            <th>语气</th>
+            <th>优先级</th>
+            <th>描述</th>
+            <th>状态</th>
+            <th>操作</th>
+          </tr>
+        </thead>
+        <tbody id="rows"></tbody>
+      </table>
     </div>
-  </div>
+  </section>
+
+  <section class="card">
+    <div class="card-head">
+      <h2>未来 14 天日程预告</h2>
+      <span class="muted small">含内置与全局自定义日程</span>
+    </div>
+    <div id="upcoming-list" class="upcoming-grid"></div>
+  </section>
+
+  <section class="card">
+    <div class="card-head">
+      <h2>导入 JSON</h2>
+      <span class="muted small">支持粘贴 /特殊日 导出的 JSON 或 {"version":1,"days":[...]}（会自动剥离 Markdown 代码块）</span>
+    </div>
+    <textarea id="import-data" placeholder='[{"name":"星澜的生日","rule":"10-17","tone":"celebration","description":"今天是星澜的生日！"}]'></textarea>
+    <div class="form-actions">
+      <input id="import-scope" class="scope-inline" placeholder="导入作用域（留空=全局，或填会话 UMO）" />
+      <button id="import" class="primary" type="button">导入日程</button>
+      <span class="toast" id="import-toast" role="status" aria-live="polite"></span>
+    </div>
+  </section>
 </main>
-<script src="/api/plugin/page/bridge-sdk.js"></script>
-<script>
-(async function () {
-  const api = window.AstrBotPluginPage || window.AstrBotPluginView;
-  if (!api) {
-    document.body.innerHTML = "<main><p class='error'>页面桥接未加载，请从 AstrBot 插件管理页打开，或刷新页面。</p></main>";
-    return;
-  }
-  await api.ready();
-  const $ = (id) => document.getElementById(id);
-  let days = [];
 
-  function toast(el, text, isError) {
-    el.textContent = text || "";
-    el.className = "toast" + (isError ? " error" : "");
-  }
+<!-- 页面内确认弹窗（替代浏览器原生 confirm()，避免 iframe 拦截） -->
+<div id="confirm-backdrop" class="modal-backdrop" hidden>
+  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="confirm-title">
+    <h3 id="confirm-title">确认删除</h3>
+    <p id="confirm-message" class="muted"></p>
+    <div class="modal-actions">
+      <button id="confirm-cancel" type="button">取消</button>
+      <button id="confirm-ok" class="danger-solid" type="button">确认删除</button>
+    </div>
+  </div>
+</div>
 
-  function render(data) {
-    days = Array.isArray(data.days) ? data.days : [];
-    $("version").textContent = data.version || "-";
-    $("builtin").textContent = String(data.builtin_count ?? "-") + " 条";
-    $("timezone").textContent = data.timezone || "-";
-    const tbody = $("rows");
-    tbody.innerHTML = "";
-    $("empty").hidden = days.length > 0;
-    for (const day of days) {
-      const tr = document.createElement("tr");
-      const td = (text) => { const el = document.createElement("td"); el.textContent = text; return el; };
-      tr.appendChild(td(day.name));
-      tr.appendChild(td(day.rule_text || ""));
-      const tone = document.createElement("td");
-      const pill = document.createElement("span"); pill.className = "pill"; pill.textContent = day.tone; tone.appendChild(pill); tr.appendChild(tone);
-      tr.appendChild(td(day.description || ""));
-      tr.appendChild(td(day.enabled ? "启用" : "停用"));
-      const actions = document.createElement("td"); actions.className = "actions";
-      const edit = document.createElement("button"); edit.textContent = "编辑";
-      edit.onclick = () => {
-        $("day-id").value = day.id; $("name").value = day.name || "";
-        $("date").value = day.rule ? JSON.stringify(day.rule) : "";
-        $("tone").value = day.tone || "neutral"; $("description").value = day.description || "";
-        $("enabled").value = day.enabled ? "true" : "false";
-        window.scrollTo({ top: 0, behavior: "smooth" });
-      };
-      const del = document.createElement("button"); del.textContent = "删除"; del.className = "danger";
-      del.onclick = async () => {
-        if (!confirm("删除全局日程「" + day.name + "」？")) return;
-        const r = await api.apiPost("webui/delete", { id: day.id });
-        if (!r.ok) return toast($("toast"), r.error || "删除失败", true);
-        render(r); toast($("toast"), "已删除");
-      };
-      actions.append(edit, " ", del); tr.appendChild(actions);
-      tbody.appendChild(tr);
-    }
-  }
-
-  async function load() {
-    try { render(await api.apiGet("webui/state")); }
-    catch (e) { toast($("toast"), e?.message || String(e), true); }
-  }
-
-  $("save").onclick = async () => {
-    const body = {
-      name: $("name").value.trim(),
-      date: $("date").value.trim(),
-      tone: $("tone").value,
-      description: $("description").value.trim(),
-      enabled: $("enabled").value === "true",
-    };
-    if (!body.name || !body.date) return toast($("toast"), "名称和日期规则不能为空", true);
-    const id = $("day-id").value;
-    const result = id ? await api.apiPost("webui/update", { ...body, id }) : await api.apiPost("webui/create", body);
-    if (!result.ok) return toast($("toast"), result.error || "保存失败", true);
-    $("day-id").value = ""; $("name").value = ""; $("date").value = ""; $("description").value = "";
-    render(result); toast($("toast"), id ? "已更新" : "已创建");
-  };
-
-  $("reset").onclick = () => {
-    $("day-id").value = ""; $("name").value = ""; $("date").value = ""; $("description").value = ""; $("tone").value = "neutral"; $("enabled").value = "true";
-  };
-  $("refresh").onclick = load;
-  $("export").onclick = async () => {
-    const r = await api.apiGet("webui/export");
-    if (!r.ok) return toast($("toast"), r.error || "导出失败", true);
-    const blob = new Blob([JSON.stringify({ version: 1, days: r.days || [] }, null, 2)], { type: "application/json" });
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement("a"); a.href = url; a.download = "special_days.json"; a.click();
-    setTimeout(() => URL.revokeObjectURL(url), 1000);
-  };
-  $("import").onclick = async () => {
-    const text = $("import-data").value.trim();
-    if (!text) return toast($("import-toast"), "请先粘贴 JSON", true);
-    const r = await api.apiPost("webui/import", { data: text });
-    if (!r.ok) return toast($("import-toast"), r.error || "导入失败", true);
-    render(r);
-    toast($("import-toast"), `导入完成：新增 ${r.imported}，跳过 ${r.skipped}`);
-  };
-
-  await load();
-})();
-</script>
+<script type="module" src="./app.js"></script>
 </body>
 </html>

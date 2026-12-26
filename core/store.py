@@ -10,7 +10,7 @@ from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any
 
-from .rules import normalize_tone, parse_rule, rule_key
+from .rules import normalize_tone, parse_bool, parse_rule, rule_key
 
 _SCHEMA = """
 CREATE TABLE IF NOT EXISTS custom_days (
@@ -88,7 +88,7 @@ class CustomDayStore:
                     normalized_desc,
                     int(priority),
                     str(scope_umo or ""),
-                    1 if enabled else 0,
+                    1 if parse_bool(enabled, True) else 0,
                     str(created_by or ""),
                     now,
                     now,
@@ -167,12 +167,36 @@ class CustomDayStore:
             cur = conn.execute(query, params)
             return cur.rowcount > 0
 
-    def list_for_scope(self, scope_umo: str) -> list[dict[str, Any]]:
+    def list_for_scope(
+        self, scope_umo: str, *, include_disabled: bool = False
+    ) -> list[dict[str, Any]]:
+        """列出指定会话可见的日程（含全局日程）；默认仅返回启用项。"""
+        where = "WHERE (scope_umo = '' OR scope_umo = ?)"
+        if not include_disabled:
+            where = "WHERE enabled = 1 AND (scope_umo = '' OR scope_umo = ?)"
         with self._open() as conn:
             rows = conn.execute(
-                """
+                f"""
                 SELECT * FROM custom_days
-                WHERE enabled = 1 AND (scope_umo = '' OR scope_umo = ?)
+                {where}
+                ORDER BY priority DESC, created_at ASC
+                """,
+                (str(scope_umo or ""),),
+            ).fetchall()
+        return [_row_to_dict(row) for row in rows if row is not None]
+
+    def list_exact_scope(
+        self, scope_umo: str, *, include_disabled: bool = True
+    ) -> list[dict[str, Any]]:
+        """只列出精确归属某个 scope_umo 的日程（全局传 ""），默认包含停用项。"""
+        where = "WHERE scope_umo = ?"
+        if not include_disabled:
+            where = "WHERE enabled = 1 AND scope_umo = ?"
+        with self._open() as conn:
+            rows = conn.execute(
+                f"""
+                SELECT * FROM custom_days
+                {where}
                 ORDER BY priority DESC, created_at ASC
                 """,
                 (str(scope_umo or ""),),
@@ -182,24 +206,22 @@ class CustomDayStore:
     def list_all(self) -> list[dict[str, Any]]:
         with self._open() as conn:
             rows = conn.execute(
-                "SELECT * FROM custom_days ORDER BY priority DESC, created_at ASC"
+                "SELECT * FROM custom_days ORDER BY scope_umo ASC, priority DESC, created_at ASC"
             ).fetchall()
         return [_row_to_dict(row) for row in rows if row is not None]
 
     def export_scope(
-        self, scope_umo: str, *, include_global: bool = False
+        self,
+        scope_umo: str,
+        *,
+        include_global: bool = False,
+        include_disabled: bool = False,
     ) -> list[dict[str, Any]]:
         """导出可移植的自定义日程，不带 id/created_by 等本机字段。"""
         if include_global:
-            rows = self.list_for_scope(scope_umo)
+            rows = self.list_for_scope(scope_umo, include_disabled=include_disabled)
         else:
-            with self._open() as conn:
-                db_rows = conn.execute(
-                    "SELECT * FROM custom_days WHERE enabled = 1 AND scope_umo = ? "
-                    "ORDER BY priority DESC, created_at ASC",
-                    (str(scope_umo or ""),),
-                ).fetchall()
-            rows = [_row_to_dict(row) for row in db_rows if row is not None]
+            rows = self.list_exact_scope(scope_umo, include_disabled=include_disabled)
         return [
             {
                 "name": item["name"],
@@ -215,12 +237,12 @@ class CustomDayStore:
     def import_days(
         self, items: list[dict[str, Any]], scope_umo: str
     ) -> dict[str, Any]:
-        """导入日程；非法条目跳过，重复（名称+规则）跳过。"""
+        """导入日程到精确 scope_umo；仅与同作用域全部条目（含停用）判重。"""
         if not isinstance(items, list):
             raise ValueError("导入数据必须是日程列表")
         existing = {
             (str(item.get("name") or "").strip(), rule_key(item["rule"]))
-            for item in self.list_for_scope(scope_umo)
+            for item in self.list_exact_scope(scope_umo, include_disabled=True)
         }
         imported: list[dict[str, Any]] = []
         skipped = 0
@@ -240,14 +262,16 @@ class CustomDayStore:
                 skipped += 1
                 continue
             try:
+                enabled_val = parse_bool(item.get("enabled", True))
+                priority_val = int(item.get("priority", 50))
                 created = self.add(
                     name=name,
                     rule=parsed_rule,
                     scope_umo=scope_umo,
                     tone=item.get("tone") or "neutral",
                     description=item.get("description") or "",
-                    priority=int(item.get("priority", 50)),
-                    enabled=bool(item.get("enabled", True)),
+                    priority=priority_val,
+                    enabled=enabled_val,
                     created_by="import",
                 )
             except (TypeError, ValueError) as exc:
