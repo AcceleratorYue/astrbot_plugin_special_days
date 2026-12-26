@@ -65,6 +65,7 @@ def parse_holiday_payload(payload: Any) -> list[dict[str, Any]]:
                 "priority": 60 if is_off else 30,
                 "enabled": True,
                 "source": HOLIDAY_SOURCE,
+                "category": "法定节假日",
                 "scope_umo": "",
             }
         )
@@ -138,6 +139,7 @@ def load_cache_meta(path: str | Path) -> tuple[list[dict[str, Any]], str]:
                 "priority": int(item.get("priority") or 50),
                 "enabled": bool(item.get("enabled", True)),
                 "source": HOLIDAY_SOURCE,
+                "category": "法定节假日",
                 "scope_umo": "",
             }
         )

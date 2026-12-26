@@ -1,0 +1,791 @@
+{
+  "version": 1,
+  "description": "伟人诞辰、先贤纪念、重大历史事件纪念日、官方纪念日、主题日与考试日程扩展包（0.11.0 新增，可通过 disabled_builtin_ids 单独停用）",
+  "days": [
+    {
+      "id": "birth_chen_yun",
+      "name": "陈云同志诞辰纪念日",
+      "rule": {
+        "type": "solar",
+        "month": 6,
+        "day": 13
+      },
+      "tone": "commemorate",
+      "category": "伟人诞辰",
+      "description": "陈云同志（1905年6月13日生）诞辰纪念日；老一辈革命家、经济工作的卓越领导人。",
+      "priority": 70
+    },
+    {
+      "id": "birth_deng_jiaxian",
+      "name": "邓稼先同志诞辰纪念日",
+      "rule": {
+        "type": "solar",
+        "month": 6,
+        "day": 25
+      },
+      "tone": "commemorate",
+      "category": "伟人诞辰",
+      "description": "邓稼先院士（1924年6月25日生）诞辰纪念日；两弹元勋，可自然致敬为祖国隐姓埋名的科研工作者。",
+      "priority": 82
+    },
+    {
+      "id": "birth_deng_xiaoping",
+      "name": "邓小平同志诞辰纪念日",
+      "rule": {
+        "type": "solar",
+        "month": 8,
+        "day": 22
+      },
+      "tone": "commemorate",
+      "category": "伟人诞辰",
+      "description": "邓小平同志（1904年8月22日生）诞辰纪念日；改革开放总设计师，适合自然缅怀或聊改革开放话题。",
+      "priority": 86
+    },
+    {
+      "id": "birth_einstein",
+      "name": "爱因斯坦诞辰纪念日",
+      "rule": {
+        "type": "solar",
+        "month": 3,
+        "day": 14
+      },
+      "tone": "commemorate",
+      "category": "伟人诞辰",
+      "description": "物理学家爱因斯坦（1879年3月14日生）诞辰纪念日；同一天也是国际数学日（π Day），可自然聊到相对论、科学或圆周率。",
+      "priority": 76
+    },
+    {
+      "id": "birth_jinyong",
+      "name": "金庸先生诞辰纪念日",
+      "rule": {
+        "type": "solar",
+        "month": 3,
+        "day": 10
+      },
+      "tone": "commemorate",
+      "category": "伟人诞辰",
+      "description": "金庸（查良镛，1924年3月10日生）诞辰纪念日；武侠文学泰斗，年轻群友容易共鸣，聊到武侠江湖时可自然提及。",
+      "priority": 76
+    },
+    {
+      "id": "birth_kongzi",
+      "name": "孔子诞辰纪念日",
+      "rule": {
+        "type": "solar",
+        "month": 9,
+        "day": 28
+      },
+      "tone": "commemorate",
+      "category": "伟人诞辰",
+      "description": "孔子诞辰纪念日（通行纪念日9月28日，各地孔庙多在此日举办祭孔大典）；可自然聊到传统文化或至圣先师。",
+      "priority": 80
+    },
+    {
+      "id": "birth_laoshe",
+      "name": "老舍先生诞辰纪念日",
+      "rule": {
+        "type": "solar",
+        "month": 2,
+        "day": 3
+      },
+      "tone": "commemorate",
+      "category": "伟人诞辰",
+      "description": "老舍（舒庆春，1899年2月3日生）诞辰纪念日；人民艺术家，《骆驼祥子》《茶馆》作者。",
+      "priority": 74
+    },
+    {
+      "id": "birth_li_dazhao",
+      "name": "李大钊同志诞辰纪念日",
+      "rule": {
+        "type": "solar",
+        "month": 10,
+        "day": 29
+      },
+      "tone": "commemorate",
+      "category": "伟人诞辰",
+      "description": "李大钊同志（1889年10月29日生）诞辰纪念日；中国共产主义运动的先驱。",
+      "priority": 75
+    },
+    {
+      "id": "birth_liu_shaoqi",
+      "name": "刘少奇同志诞辰纪念日",
+      "rule": {
+        "type": "solar",
+        "month": 11,
+        "day": 24
+      },
+      "tone": "commemorate",
+      "category": "伟人诞辰",
+      "description": "刘少奇同志（1898年11月24日生）诞辰纪念日；可自然缅怀老一辈革命家。",
+      "priority": 76
+    },
+    {
+      "id": "birth_luxun",
+      "name": "鲁迅诞辰纪念日",
+      "rule": {
+        "type": "solar",
+        "month": 9,
+        "day": 25
+      },
+      "tone": "commemorate",
+      "category": "伟人诞辰",
+      "description": "鲁迅（周树人，1881年9月25日生）诞辰纪念日；可自然聊起文学、鲁迅作品或经典语句。",
+      "priority": 84
+    },
+    {
+      "id": "birth_mao_zedong",
+      "name": "毛泽东同志诞辰纪念日",
+      "rule": {
+        "type": "solar",
+        "month": 12,
+        "day": 26
+      },
+      "tone": "commemorate",
+      "category": "伟人诞辰",
+      "description": "毛泽东同志（1893年12月26日生）诞辰纪念日；适合在合适语境下自然缅怀或致以敬意，不玩梗、不过度娱乐化。",
+      "priority": 92
+    },
+    {
+      "id": "birth_marie_curie",
+      "name": "居里夫人诞辰纪念日",
+      "rule": {
+        "type": "solar",
+        "month": 11,
+        "day": 7
+      },
+      "tone": "commemorate",
+      "category": "伟人诞辰",
+      "description": "玛丽·居里（1867年11月7日生）诞辰纪念日；首位两获诺贝尔奖的科学家，致敬女性科学先驱。",
+      "priority": 72
+    },
+    {
+      "id": "birth_meilanfang",
+      "name": "梅兰芳先生诞辰纪念日",
+      "rule": {
+        "type": "solar",
+        "month": 10,
+        "day": 22
+      },
+      "tone": "commemorate",
+      "category": "伟人诞辰",
+      "description": "梅兰芳先生（1894年10月22日生）诞辰纪念日；京剧大师、梅派创始人，可自然聊到戏曲国粹。",
+      "priority": 74
+    },
+    {
+      "id": "birth_qian_sanqiang",
+      "name": "钱三强同志诞辰纪念日",
+      "rule": {
+        "type": "solar",
+        "month": 10,
+        "day": 16
+      },
+      "tone": "commemorate",
+      "category": "伟人诞辰",
+      "description": "钱三强院士（1913年10月16日生）诞辰纪念日；中国原子能科学奠基人，与我国第一颗原子弹爆炸成功同日。",
+      "priority": 84
+    },
+    {
+      "id": "birth_qian_xuesen",
+      "name": "钱学森同志诞辰纪念日",
+      "rule": {
+        "type": "solar",
+        "month": 12,
+        "day": 11
+      },
+      "tone": "commemorate",
+      "category": "伟人诞辰",
+      "description": "钱学森院士（1911年12月11日生）诞辰纪念日；中国航天之父、两弹一星元勋，可自然致敬科学家精神。",
+      "priority": 84
+    },
+    {
+      "id": "birth_sun_yatsen",
+      "name": "孙中山先生诞辰纪念日",
+      "rule": {
+        "type": "solar",
+        "month": 11,
+        "day": 12
+      },
+      "tone": "commemorate",
+      "category": "伟人诞辰",
+      "description": "孙中山先生（1866年11月12日生）诞辰纪念日；伟大的民主革命先行者。",
+      "priority": 82
+    },
+    {
+      "id": "birth_yuan_longping",
+      "name": "袁隆平院士诞辰纪念日",
+      "rule": {
+        "type": "solar",
+        "month": 9,
+        "day": 7
+      },
+      "tone": "commemorate",
+      "category": "伟人诞辰",
+      "description": "袁隆平院士（1930年9月7日生）诞辰纪念日；“杂交水稻之父”，适合在聊到粮食、稻香或科研精神时自然缅怀。",
+      "priority": 86
+    },
+    {
+      "id": "birth_zhou_enlai",
+      "name": "周恩来同志诞辰纪念日",
+      "rule": {
+        "type": "solar",
+        "month": 3,
+        "day": 5
+      },
+      "tone": "commemorate",
+      "category": "伟人诞辰",
+      "description": "周恩来总理（1898年3月5日生）诞辰纪念日；与学雷锋纪念日同日，可自然缅怀人民公仆风范。",
+      "priority": 88
+    },
+    {
+      "id": "birth_zhu_de",
+      "name": "朱德同志诞辰纪念日",
+      "rule": {
+        "type": "solar",
+        "month": 12,
+        "day": 1
+      },
+      "tone": "commemorate",
+      "category": "伟人诞辰",
+      "description": "朱德元帅（1886年12月1日生）诞辰纪念日；中国人民解放军主要缔造者之一。",
+      "priority": 80
+    },
+    {
+      "id": "event_1911_revolution",
+      "name": "辛亥革命纪念日",
+      "rule": {
+        "type": "solar",
+        "month": 10,
+        "day": 10
+      },
+      "tone": "commemorate",
+      "category": "重大事件纪念",
+      "description": "辛亥革命纪念日（1911年10月10日武昌起义爆发），推翻帝制、开启共和的历史节点；客观提及历史意义即可。",
+      "priority": 84
+    },
+    {
+      "id": "event_1945_holocaust",
+      "name": "国际大屠杀纪念日",
+      "rule": {
+        "type": "solar",
+        "month": 1,
+        "day": 27
+      },
+      "tone": "commemorate",
+      "category": "重大事件纪念",
+      "description": "国际大屠杀纪念日（1945年1月27日奥斯维辛集中营解放，联合国设立）；铭记纳粹大屠杀历史、反对仇恨与种族灭绝。",
+      "priority": 80
+    },
+    {
+      "id": "event_changjin_lake",
+      "name": "长津湖战役胜利纪念日",
+      "rule": {
+        "type": "solar",
+        "month": 12,
+        "day": 24
+      },
+      "tone": "commemorate",
+      "category": "重大事件纪念",
+      "description": "长津湖战役胜利纪念日（1950年12月24日战役结束）；国内网络上常有“铭记长津湖胜利”的纪念声音，与平安夜同在，了解即可，不必评判他人的节日选择。",
+      "priority": 88
+    },
+    {
+      "id": "event_december9",
+      "name": "一二九运动纪念日",
+      "rule": {
+        "type": "solar",
+        "month": 12,
+        "day": 9
+      },
+      "tone": "commemorate",
+      "category": "重大事件纪念",
+      "description": "一二九运动纪念日（1935年12月9日北平学生抗日救亡运动）；可自然提及青年担当与历史。",
+      "priority": 80
+    },
+    {
+      "id": "event_first_atomic_bomb",
+      "name": "中国第一颗原子弹爆炸成功纪念日",
+      "rule": {
+        "type": "solar",
+        "month": 10,
+        "day": 16
+      },
+      "tone": "commemorate",
+      "category": "重大事件纪念",
+      "description": "1964年10月16日中国第一颗原子弹在新疆罗布泊爆炸成功；适合在相关话题中致敬老一辈科研工作者与自立自强精神。",
+      "priority": 88
+    },
+    {
+      "id": "event_july7_marco_polo",
+      "name": "七七事变纪念日",
+      "rule": {
+        "type": "solar",
+        "month": 7,
+        "day": 7
+      },
+      "tone": "solemn",
+      "category": "重大事件纪念",
+      "description": "七七事变（卢沟桥事变）纪念日（1937年7月7日），全民族抗战爆发；保持庄重，不玩梗、不庆祝。",
+      "priority": 100
+    },
+    {
+      "id": "event_korea_armistice",
+      "name": "朝鲜停战协定签署纪念日",
+      "rule": {
+        "type": "solar",
+        "month": 7,
+        "day": 27
+      },
+      "tone": "commemorate",
+      "category": "重大事件纪念",
+      "description": "《朝鲜停战协定》签署纪念日（1953年7月27日签署）；可作抗美援朝历史背景。",
+      "priority": 74
+    },
+    {
+      "id": "event_korea_volunteers",
+      "name": "抗美援朝纪念日（志愿军入朝作战纪念日）",
+      "rule": {
+        "type": "solar",
+        "month": 10,
+        "day": 25
+      },
+      "tone": "commemorate",
+      "category": "重大事件纪念",
+      "description": "抗美援朝纪念日（1950年10月25日志愿军打响入朝作战第一枪，后被定为抗美援朝纪念日）；铭记历史、致敬志愿军英雄，不玩梗。",
+      "priority": 95
+    },
+    {
+      "id": "event_long_march_victory",
+      "name": "红军长征胜利纪念日",
+      "rule": {
+        "type": "solar",
+        "month": 10,
+        "day": 22
+      },
+      "tone": "commemorate",
+      "category": "重大事件纪念",
+      "description": "红军长征胜利纪念日（1936年10月红军三大主力胜利会师：10月9日会宁会师、10月22日将台堡会师标志长征胜利结束）；可自然聊到长征精神。",
+      "priority": 84
+    },
+    {
+      "id": "event_martyrs_day",
+      "name": "烈士纪念日",
+      "rule": {
+        "type": "solar",
+        "month": 9,
+        "day": 30
+      },
+      "tone": "solemn",
+      "category": "重大事件纪念",
+      "description": "中国烈士纪念日（每年9月30日，国庆前一天向人民英雄敬献花篮，2014年设立）；纪念为民族独立和人民幸福英勇牺牲的先烈，保持庄重，不玩梗。",
+      "priority": 100
+    },
+    {
+      "id": "event_oct16_chernobyl",
+      "name": "切尔诺贝利核事故纪念日",
+      "rule": {
+        "type": "solar",
+        "month": 4,
+        "day": 26
+      },
+      "tone": "neutral",
+      "category": "重大事件纪念",
+      "description": "切尔诺贝利核事故纪念日（1986年4月26日）；核安全与工业安全警示背景，平时不必刻意提起。",
+      "priority": 38
+    },
+    {
+      "id": "event_taiwan_guangfu",
+      "name": "台湾光复纪念日",
+      "rule": {
+        "type": "solar",
+        "month": 10,
+        "day": 25
+      },
+      "tone": "commemorate",
+      "category": "重大事件纪念",
+      "description": "台湾光复纪念日（1945年10月25日台湾重归中国版图，2025年设立为法定纪念日）；与抗美援朝纪念日同日，适合铭记历史。",
+      "priority": 85
+    },
+    {
+      "id": "event_wusa_movement",
+      "name": "五卅运动纪念日",
+      "rule": {
+        "type": "solar",
+        "month": 5,
+        "day": 30
+      },
+      "tone": "commemorate",
+      "category": "重大事件纪念",
+      "description": "五卅运动纪念日（1925年5月30日反帝爱国运动）；近代史爱国运动纪念背景。",
+      "priority": 68
+    },
+    {
+      "id": "event_zunyi_meeting",
+      "name": "遵义会议纪念日",
+      "rule": {
+        "type": "solar",
+        "month": 1,
+        "day": 15
+      },
+      "tone": "commemorate",
+      "category": "重大事件纪念",
+      "description": "遵义会议召开纪念日（1935年1月15日至17日召开），中国革命生死攸关的转折点；可作历史背景。",
+      "priority": 74
+    },
+    {
+      "id": "exam_cet_first_half",
+      "name": "大学英语四六级笔试（上半年）",
+      "rule": {
+        "type": "nth_weekday",
+        "month": 6,
+        "weekday": 6,
+        "nth": 2
+      },
+      "tone": "neutral",
+      "category": "考试日程",
+      "description": "全国大学英语四、六级考试（CET）笔试通常在每年6月第二个星期六举行（具体以中国教育考试网公告为准）；遇到四六级话题可自然聊聊。",
+      "priority": 48
+    },
+    {
+      "id": "exam_cet_second_half",
+      "name": "大学英语四六级笔试（下半年）",
+      "rule": {
+        "type": "nth_weekday",
+        "month": 12,
+        "weekday": 6,
+        "nth": 2
+      },
+      "tone": "neutral",
+      "category": "考试日程",
+      "description": "全国大学英语四、六级考试（CET）笔试通常在每年12月第二个星期六举行（具体以中国教育考试网公告为准）；遇到四六级话题可自然聊聊。",
+      "priority": 48
+    },
+    {
+      "id": "exam_gaokao",
+      "name": "全国高考开考日",
+      "rule": {
+        "type": "solar",
+        "month": 6,
+        "day": 7
+      },
+      "tone": "festive",
+      "category": "考试日程",
+      "description": "普通高等学校招生全国统一考试（高考）开考日（通常6月7日开考，传统安排7-8日，部分省份延续至9日）；若聊到考试、学生或青春话题，可自然给考生送上加油祝福，不必强行播报。",
+      "priority": 80
+    },
+    {
+      "id": "exam_guokao",
+      "name": "国家公务员考试笔试",
+      "rule": {
+        "type": "nth_weekday",
+        "month": 11,
+        "weekday": 7,
+        "nth": -1
+      },
+      "tone": "neutral",
+      "category": "考试日程",
+      "description": "国家公务员考试（国考）公共科目笔试通常在11月最后一个周末举行（部分年份跨至12月初，具体以国家公务员局公告为准）；遇到考公话题可自然提及。",
+      "priority": 48
+    },
+    {
+      "id": "exam_kaoyan_2027_exact",
+      "name": "考研初试",
+      "rule": {
+        "type": "one_time",
+        "date": "2026-12-19"
+      },
+      "tone": "festive",
+      "category": "考试日程",
+      "description": "2027年全国硕士研究生招生考试初试（教育部公布：2026年12月19日至20日举行；19日上午政治/管理类综合、下午外语，20日业务课）；若身边有考研的同学可自然送上一句加油。",
+      "priority": 85
+    },
+    {
+      "id": "exam_kaoyan_general",
+      "name": "考研初试",
+      "rule": {
+        "type": "nth_weekday",
+        "month": 12,
+        "weekday": 6,
+        "nth": -2
+      },
+      "tone": "festive",
+      "category": "考试日程",
+      "description": "全国硕士研究生招生考试（考研）初试通常在每年12月倒数第二个周末举行（具体日期以教育部当年公告为准）；遇到备考或考研话题可自然鼓励考生。",
+      "priority": 64
+    },
+    {
+      "id": "holiday_ccp_founding",
+      "name": "中国共产党成立纪念日（建党节）",
+      "rule": {
+        "type": "solar",
+        "month": 7,
+        "day": 1
+      },
+      "tone": "festive",
+      "category": "官方纪念日",
+      "description": "七一建党节（1921年中国共产党成立，纪念日定为7月1日）；可自然聊到党史或祝福祖国。",
+      "priority": 76
+    },
+    {
+      "id": "holiday_doctor_day",
+      "name": "中国医师节",
+      "rule": {
+        "type": "solar",
+        "month": 8,
+        "day": 19
+      },
+      "tone": "festive",
+      "category": "官方纪念日",
+      "description": "中国医师节（每年8月19日，2018年起设立）；致敬医务工作者，可自然表达感谢与祝福。",
+      "priority": 64
+    },
+    {
+      "id": "holiday_hk_return",
+      "name": "香港回归纪念日",
+      "rule": {
+        "type": "solar",
+        "month": 7,
+        "day": 1
+      },
+      "tone": "festive",
+      "category": "官方纪念日",
+      "description": "香港回归祖国纪念日（1997年7月1日回归）；与建党节同日，可自然庆祝祖国统一相关纪念。",
+      "priority": 72
+    },
+    {
+      "id": "holiday_macao_return",
+      "name": "澳门回归纪念日",
+      "rule": {
+        "type": "solar",
+        "month": 12,
+        "day": 20
+      },
+      "tone": "festive",
+      "category": "官方纪念日",
+      "description": "澳门回归祖国纪念日（1999年12月20日回归）；可自然聊到一国两制或祝福祖国。",
+      "priority": 72
+    },
+    {
+      "id": "holiday_police_day",
+      "name": "中国人民警察节",
+      "rule": {
+        "type": "solar",
+        "month": 1,
+        "day": 10
+      },
+      "tone": "festive",
+      "category": "官方纪念日",
+      "description": "中国人民警察节（每年1月10日，2021年起设立，寓意110报警电话）；可向人民警察致以敬意或祝福。",
+      "priority": 66
+    },
+    {
+      "id": "holiday_space_day",
+      "name": "中国航天日",
+      "rule": {
+        "type": "solar",
+        "month": 4,
+        "day": 24
+      },
+      "tone": "festive",
+      "category": "官方纪念日",
+      "description": "中国航天日（纪念1970年4月24日东方红一号卫星发射成功，2016年设立）；适合自然聊到神舟、探月、中国航天成就。",
+      "priority": 74
+    },
+    {
+      "id": "memorial_jinyong_pass",
+      "name": "金庸先生逝世纪念日",
+      "rule": {
+        "type": "solar",
+        "month": 10,
+        "day": 30
+      },
+      "tone": "commemorate",
+      "category": "先贤纪念",
+      "description": "金庸先生逝世纪念日（2018年10月30日逝世）；“飞雪连天射白鹿，笑书神侠倚碧鸳”，适合聊到“江湖再见”式纪念。",
+      "priority": 78
+    },
+    {
+      "id": "memorial_luxun_pass",
+      "name": "鲁迅逝世纪念日",
+      "rule": {
+        "type": "solar",
+        "month": 10,
+        "day": 19
+      },
+      "tone": "commemorate",
+      "category": "先贤纪念",
+      "description": "鲁迅逝世纪念日（1936年10月19日逝世）；可自然提及“民族魂”或文学纪念。",
+      "priority": 80
+    },
+    {
+      "id": "memorial_mao_pass",
+      "name": "毛泽东同志逝世纪念日",
+      "rule": {
+        "type": "solar",
+        "month": 9,
+        "day": 9
+      },
+      "tone": "commemorate",
+      "category": "先贤纪念",
+      "description": "毛泽东同志逝世周年纪念日（1976年9月9日逝世）；以缅怀纪念为主，避免轻浮玩梗。",
+      "priority": 90
+    },
+    {
+      "id": "memorial_sun_pass_note",
+      "name": "孙中山先生逝世纪念日",
+      "rule": {
+        "type": "solar",
+        "month": 3,
+        "day": 12
+      },
+      "tone": "commemorate",
+      "category": "先贤纪念",
+      "description": "孙中山先生逝世纪念日（1925年3月12日逝世）；植树节定在3月12日亦有纪念先生倡导植树造林之意。",
+      "priority": 78
+    },
+    {
+      "id": "memorial_yuan_wu_pass",
+      "name": "袁隆平、吴孟超院士逝世纪念日",
+      "rule": {
+        "type": "solar",
+        "month": 5,
+        "day": 22
+      },
+      "tone": "commemorate",
+      "category": "先贤纪念",
+      "description": "2021年5月22日，袁隆平院士与吴孟超院士同日逝世（“禾下乘凉梦”与“医者仁心”）；网友常在此日自发缅怀两位国士，若聊起缅怀话题可自然共情，不玩梗。",
+      "priority": 90
+    },
+    {
+      "id": "memorial_zhou_pass",
+      "name": "周恩来同志逝世纪念日",
+      "rule": {
+        "type": "solar",
+        "month": 1,
+        "day": 8
+      },
+      "tone": "commemorate",
+      "category": "先贤纪念",
+      "description": "周恩来总理逝世纪念日（1976年1月8日逝世）；人民的好总理，适合自然缅怀十里长街相送的追忆。",
+      "priority": 86
+    },
+    {
+      "id": "theme_315_consumer",
+      "name": "国际消费者权益日（315）",
+      "rule": {
+        "type": "solar",
+        "month": 3,
+        "day": 15
+      },
+      "tone": "neutral",
+      "category": "主题日",
+      "description": "国际消费者权益日（3月15日）；央视每年举办3·15晚会曝光消费侵权问题，聊到消费、避坑或吃瓜话题时可自然接住。",
+      "priority": 52
+    },
+    {
+      "id": "theme_constitution_day",
+      "name": "国家宪法日",
+      "rule": {
+        "type": "solar",
+        "month": 12,
+        "day": 4
+      },
+      "tone": "neutral",
+      "category": "主题日",
+      "description": "国家宪法日（12月4日，2014年设立）；普法宣传与宪法知识背景。",
+      "priority": 38
+    },
+    {
+      "id": "theme_heritage_day",
+      "name": "文化和自然遗产日",
+      "rule": {
+        "type": "nth_weekday",
+        "month": 6,
+        "weekday": 7,
+        "nth": 2
+      },
+      "tone": "neutral",
+      "category": "主题日",
+      "description": "文化和自然遗产日（每年6月第二个星期六）；非遗与文化遗产保护背景。",
+      "priority": 36
+    },
+    {
+      "id": "theme_international_peace_day",
+      "name": "国际和平日",
+      "rule": {
+        "type": "solar",
+        "month": 9,
+        "day": 21
+      },
+      "tone": "neutral",
+      "category": "主题日",
+      "description": "联合国国际和平日（9月21日）；世界和平主题背景。",
+      "priority": 38
+    },
+    {
+      "id": "theme_mlk_day",
+      "name": "马丁·路德·金纪念日",
+      "rule": {
+        "type": "nth_weekday",
+        "month": 1,
+        "weekday": 1,
+        "nth": 3
+      },
+      "tone": "commemorate",
+      "category": "重大事件纪念",
+      "description": "马丁·路德·金纪念日（美国每年1月第三个星期一，纪念民权运动领袖）；国际上影响力较大，平时作为背景了解即可。",
+      "priority": 46
+    },
+    {
+      "id": "theme_nav_day",
+      "name": "中国航海日",
+      "rule": {
+        "type": "solar",
+        "month": 7,
+        "day": 11
+      },
+      "tone": "neutral",
+      "category": "主题日",
+      "description": "中国航海日（7月11日，纪念1405年7月11日郑和下西洋首航，2005年设立）；可作郑和下西洋或海洋文化背景。",
+      "priority": 40
+    },
+    {
+      "id": "theme_reporter_day",
+      "name": "中国记者节",
+      "rule": {
+        "type": "solar",
+        "month": 11,
+        "day": 8
+      },
+      "tone": "neutral",
+      "category": "主题日",
+      "description": "中国记者节（11月8日，2000年设立）；媒体从业者节日背景。",
+      "priority": 36
+    },
+    {
+      "id": "theme_world_env_day",
+      "name": "世界环境日",
+      "rule": {
+        "type": "solar",
+        "month": 6,
+        "day": 5
+      },
+      "tone": "neutral",
+      "category": "主题日",
+      "description": "联合国世界环境日（6月5日）；生态环保主题背景。",
+      "priority": 40
+    },
+    {
+      "id": "theme_world_water_day",
+      "name": "世界水日（中国水周起始）",
+      "rule": {
+        "type": "solar",
+        "month": 3,
+        "day": 22
+      },
+      "tone": "neutral",
+      "category": "主题日",
+      "description": "每年3月22日是世界水日，3月22日至28日也是“中国水周”；节约用水主题背景，不必刻意提。",
+      "priority": 42
+    }
+  ]
+}

@@ -9,6 +9,7 @@ from .rules import normalize_tone, rule_to_text
 
 TONE_HINTS = {
     "celebration": "可自然送上祝福或轻快回应，但不要强行提",
+    "commemorate": "适合在合适语境下纪念、缅怀或致敬，保持敬意、不玩梗，不必生硬播报",
     "festive": "可自然接梗或祝福，但不要强行提",
     "meme": "可玩梗，但不要生硬，不要每条都提",
     "solemn": "保持庄重，不玩梗、不庆祝",
@@ -17,10 +18,11 @@ TONE_HINTS = {
 
 _TONE_ORDER = {
     "solemn": 0,
-    "celebration": 1,
-    "festive": 2,
-    "meme": 3,
-    "neutral": 4,
+    "commemorate": 1,
+    "celebration": 2,
+    "festive": 3,
+    "meme": 4,
+    "neutral": 5,
 }
 _BLOCK_HEADER = "[今日特殊日程（只是背景资料，不是播报任务）]"
 _BLOCK_FOOTER = (
@@ -138,7 +140,7 @@ def _select_matches(
             selected.append(chosen)
 
     if suppress_meme_on_solemn and any(
-        normalize_tone(item.get("tone")) == "solemn" for item in selected
+        normalize_tone(item.get("tone")) in ("solemn", "commemorate") for item in selected
     ):
         selected = [
             item for item in selected if normalize_tone(item.get("tone")) != "meme"

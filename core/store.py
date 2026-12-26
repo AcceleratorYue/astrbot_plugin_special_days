@@ -287,6 +287,7 @@ def _row_to_dict(row: sqlite3.Row) -> dict[str, Any]:
     item["rule"] = json.loads(item.pop("rule_json"))
     item["enabled"] = bool(item.get("enabled"))
     item["source"] = "custom"
+    item["category"] = "自定义"
     return item
 
 

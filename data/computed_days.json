@@ -12,7 +12,8 @@
       },
       "tone": "festive",
       "description": "5 月第二个星期日，母亲节；有合适语境可以自然接一句。",
-      "priority": 45
+      "priority": 45,
+      "category": "计算型节日"
     },
     {
       "id": "fathers_day",
@@ -25,7 +26,8 @@
       },
       "tone": "festive",
       "description": "6 月第三个星期日，父亲节；有合适语境可以自然接一句。",
-      "priority": 45
+      "priority": 45,
+      "category": "计算型节日"
     },
     {
       "id": "thanksgiving_us",
@@ -38,7 +40,8 @@
       },
       "tone": "festive",
       "description": "美国感恩节，11 月第四个星期四；可以自然聊到感谢或火鸡。",
-      "priority": 40
+      "priority": 40,
+      "category": "计算型节日"
     },
     {
       "id": "easter",
@@ -48,7 +51,8 @@
       },
       "tone": "festive",
       "description": "复活节，日期按公历计算；有合适语境可以提一句彩蛋或春天。",
-      "priority": 40
+      "priority": 40,
+      "category": "计算型节日"
     },
     {
       "id": "memorial_day_us",
@@ -61,7 +65,8 @@
       },
       "tone": "solemn",
       "description": "美国阵亡将士纪念日（5 月最后一个星期一），保持庄重。",
-      "priority": 90
+      "priority": 90,
+      "category": "计算型节日"
     },
     {
       "id": "labor_day_us",
@@ -74,7 +79,8 @@
       },
       "tone": "neutral",
       "description": "美国劳动节，9 月第一个星期一；可以作为背景。",
-      "priority": 30
+      "priority": 30,
+      "category": "计算型节日"
     }
   ]
 }

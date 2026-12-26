@@ -52,6 +52,7 @@ def load_builtin(path: str | Path) -> list[dict[str, Any]]:
                 "priority": _to_int(item.get("priority"), 50),
                 "enabled": bool(item.get("enabled", True)),
                 "source": source,
+                "category": str(item.get("category") or "").strip(),
                 "scope_umo": "",
             }
         )
@@ -66,6 +67,7 @@ def load_builtin_dir(directory: str | Path) -> list[dict[str, Any]]:
         "lunar_festivals.json",
         "holiday_cn_days.json",
         "computed_days.json",
+        "memorial_days.json",
     )
     combined: list[dict[str, Any]] = []
     seen_ids: set[str] = set()

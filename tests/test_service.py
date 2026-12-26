@@ -92,6 +92,18 @@ class SpecialDaysServiceTests(unittest.IsolatedAsyncioTestCase):
                     up = plugin._upcoming_matches(days=1, scope_umo="")
                     self.assertTrue(any(x["name"] == "美国阵亡将士纪念日" for x in up))
 
+                # 回归：disabled_builtin_ids 可单独关闭内置纪念日（如毛泽东诞辰 12-26）
+                with patch.object(plugin, "_now_date", return_value=date(2026, 12, 26)):
+                    before_ids = [x["id"] for x in plugin._builtin_matches_on(date(2026, 12, 26))]
+                    self.assertIn("birth_mao_zedong", before_ids)
+                    plugin.config["disabled_builtin_ids"] = ["birth_mao_zedong"]
+                    after_ids = [x["id"] for x in plugin._builtin_matches_on(date(2026, 12, 26))]
+                    self.assertNotIn("birth_mao_zedong", after_ids)
+                    payload = plugin._webui_payload()
+                    self.assertTrue(any(x["category"] == "伟人诞辰" for x in payload["builtin_days"]))
+                    # LLM 工具 docstring 含 commemorate 说明
+                    self.assertIn("commemorate", (sd_main.SpecialDaysPlugin.special_day_manage.__doc__ or ""))
+
                 await plugin.terminate()
 
 

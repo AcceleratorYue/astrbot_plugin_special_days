@@ -35,10 +35,11 @@ _WEEKDAY_ALIASES = {
     "7": 7,
 }
 
-TONE_VALUES = ("festive", "celebration", "solemn", "meme", "neutral")
+TONE_VALUES = ("festive", "celebration", "commemorate", "solemn", "meme", "neutral")
 TONE_LABELS = {
     "festive": "节日",
     "celebration": "庆祝/生日",
+    "commemorate": "纪念/缅怀",
     "solemn": "纪念/庄重",
     "meme": "玩梗",
     "neutral": "普通",
@@ -55,6 +56,12 @@ TONE_ALIASES = {
     "birthday": "celebration",
     "anniversary": "celebration",
     "纪念": "solemn",
+    "缅怀": "commemorate",
+    "追思": "commemorate",
+    "崇敬": "commemorate",
+    "铭记": "commemorate",
+    "致敬": "commemorate",
+    "诞辰": "commemorate",
     "庄重": "solemn",
     "公祭": "solemn",
     "哀悼": "solemn",
@@ -100,6 +107,7 @@ _NTH_ALIASES = {
     "1": 1, "2": 2, "3": 3, "4": 4, "5": 5,
     "一": 1, "二": 2, "三": 3, "四": 4, "五": 5,
 }
+_NTH_NEG_LABELS = {1: "一", 2: "二", 3: "三", 4: "四", 5: "五"}
 
 _TRUE_STRINGS = frozenset({"1", "true", "yes", "on", "y", "启用", "开启", "是", "开"})
 _FALSE_STRINGS = frozenset({"0", "false", "no", "off", "n", "停用", "关闭", "否", "关"})
@@ -198,8 +206,8 @@ def parse_rule(value: str | dict[str, Any]) -> dict[str, Any]:
             raise ValueError("nth_weekday 的 month 必须是 1-12")
         if weekday is None or not 1 <= weekday <= 7:
             raise ValueError("nth_weekday 的 weekday 必须是 1-7")
-        if nth is None or (nth != -1 and not 1 <= nth <= 5):
-            raise ValueError("nth_weekday 的 nth 必须是 1-5 或 -1（最后一个）")
+        if nth is None or nth == 0 or not -5 <= nth <= 5:
+            raise ValueError("nth_weekday 的 nth 必须是 1-5 或 -1~-5（倒数第几个）")
         return {"type": "nth_weekday", "month": month, "weekday": weekday, "nth": nth}
 
     if rule_type == "computus":
@@ -241,6 +249,19 @@ def _parse_text_rule(text: str) -> dict[str, Any]:
         month = int(raw_m) if raw_m.isdecimal() else _CN_MONTH_NUMS[raw_m]
         day = int(raw_d) if raw_d.isdecimal() else _CN_DAY_NUMS[raw_d]
         return {"type": "lunar", "month": month, "day": day}
+
+    # 12月倒数第二个周六 / 12月倒数第2个周日
+    m = re.fullmatch(
+        r"(\d{1,2})月(?:的)?倒数第([1-5一二三四五])个?(?:周|星期)([一二三四五六日天])",
+        stripped,
+    )
+    if m:
+        return {
+            "type": "nth_weekday",
+            "month": int(m.group(1)),
+            "weekday": _WEEKDAY_ALIASES[m.group(3)],
+            "nth": -_NTH_ALIASES[m.group(2)],
+        }
 
     # 5月最后一个周一 / 5月最后一个星期日
     m = re.fullmatch(
@@ -310,11 +331,12 @@ def nth_weekday_date(year: int, month: int, weekday: int, nth: int) -> date | No
         _, last_day = calendar.monthrange(year, month)
     except ValueError:
         return None
-    if nth == -1:
+    if nth < 0:
         last_date = date(year, month, last_day)
         diff = (last_date.isoweekday() - weekday) % 7
-        return date(year, month, last_day - diff)
-    if nth < 1:
+        day = last_day - diff + (nth + 1) * 7
+        return date(year, month, day) if day >= 1 else None
+    if nth > 5:
         return None
     first = date(year, month, 1)
     offset = (weekday - first.isoweekday()) % 7
@@ -418,6 +440,9 @@ def rule_to_text(rule: dict[str, Any]) -> str:
         wname = WEEKDAY_NAMES[int(rule["weekday"]) - 1]
         if nth == -1:
             return f"{int(rule['month'])}月最后一个{wname}"
+        if nth < -1:
+            label = _NTH_NEG_LABELS.get(-nth, str(-nth))
+            return f"{int(rule['month'])}月倒数第{label}个{wname}"
         return f"{int(rule['month'])}月第{nth}个{wname}"
     if rule_type == "computus":
         return "复活节"

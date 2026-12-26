@@ -61,15 +61,16 @@
       </div>
       <div>
         <label for="date">日期规则</label>
-        <input id="date" placeholder="10-17 / 5月第2个周日 / 5月最后一个周一 / 复活节 / 2026-11-11" />
+        <input id="date" placeholder="10-17 / 12月倒数第二个周六 / 5月最后一个周一 / 复活节" />
       </div>
       <div>
         <label for="tone">语气分类</label>
         <select id="tone">
           <option value="celebration">celebration · 庆祝/生日</option>
           <option value="festive">festive · 节日</option>
+          <option value="commemorate">commemorate · 纪念/缅怀</option>
           <option value="meme">meme · 玩梗</option>
-          <option value="solemn">solemn · 纪念/庄重</option>
+          <option value="solemn">solemn · 庄重/公祭</option>
           <option value="neutral">neutral · 普通</option>
         </select>
       </div>
@@ -106,15 +107,18 @@
         <button class="tab active" data-tab="all" type="button">全部 (<span id="count-all">0</span>)</button>
         <button class="tab" data-tab="global" type="button">全局 (<span id="count-global">0</span>)</button>
         <button class="tab" data-tab="session" type="button">会话 (<span id="count-session">0</span>)</button>
+        <button class="tab" data-tab="builtin" type="button">内置日程 (<span id="count-builtin">0</span>)</button>
       </div>
       <div class="toolbar">
+        <select id="category-filter" class="category-select" title="按分类筛选"><option value="">全部分类</option></select>
         <input id="search" class="search-input" placeholder="搜索名称 / 规则 / 描述…" />
         <button id="export-global" type="button">导出全局</button>
         <button id="export-all" type="button">导出全部</button>
       </div>
     </div>
 
-    <div id="empty" class="empty" hidden>暂无匹配的自定义日程。</div>
+    <p id="builtin-hint" class="muted small" hidden>内置日程为只读数据；如需单独关闭某条内置日程，点击「复制 ID」后将其加入插件配置项 <code>disabled_builtin_ids</code> 保存即可立即生效。</p>
+    <div id="empty" class="empty" hidden>暂无匹配的日程。</div>
     <div class="table-wrap">
       <table>
         <thead>

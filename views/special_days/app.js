@@ -5,6 +5,8 @@ const state = {
   allDays: [],
   globalDays: [],
   sessionDays: [],
+  builtinDays: [],
+  categoryFilter: "",
   activeTab: "all",
   editingId: "",
   search: "",
@@ -14,8 +16,9 @@ const state = {
 const TONE_LABELS = {
   celebration: "庆祝/生日",
   festive: "节日",
+  commemorate: "纪念/缅怀",
   meme: "玩梗",
-  solemn: "纪念/庄重",
+  solemn: "庄重/公祭",
   neutral: "普通",
 };
 
@@ -98,14 +101,50 @@ function fillEdit(day) {
 function currentSourceList() {
   if (state.activeTab === "global") return state.globalDays;
   if (state.activeTab === "session") return state.sessionDays;
+  if (state.activeTab === "builtin") return state.builtinDays;
   return state.allDays;
 }
 
+function syncCategoryFilter() {
+  const select = $("category-filter");
+  const cats = Array.from(new Set(currentSourceList().map((d) => d.category || (d.scope_umo ? "自定义" : "内置")))).sort();
+  const current = state.categoryFilter;
+  select.innerHTML = '<option value="">全部分类</option>';
+  for (const c of cats) {
+    const opt = document.createElement("option");
+    opt.value = c;
+    opt.textContent = c;
+    select.appendChild(opt);
+  }
+  select.value = cats.includes(current) ? current : "";
+  if (select.value !== current) state.categoryFilter = "";
+}
+
+async function copyBuiltinId(id, name) {
+  try {
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      await navigator.clipboard.writeText(id);
+      toast($("toast"), `已复制「${name}」ID：${id}`, "ok");
+      return;
+    }
+  } catch (e) {
+    // fall through
+  }
+  toast($("toast"), `「${name}」ID：${id}（请手动选中复制）`, "ok");
+}
+
 function renderRows() {
+  syncCategoryFilter();
+  $("builtin-hint").hidden = state.activeTab !== "builtin";
+  $("export-global").hidden = state.activeTab === "builtin";
+  $("export-all").hidden = state.activeTab === "builtin";
+
   const q = state.search.trim().toLowerCase();
+  const cf = state.categoryFilter;
   const list = currentSourceList().filter((d) => {
+    if (cf && (d.category || (d.scope_umo ? "自定义" : "内置")) !== cf) return false;
     if (!q) return true;
-    const hay = `${d.name} ${d.rule_text} ${d.description} ${d.scope_umo} ${d.tone}`.toLowerCase();
+    const hay = `${d.name} ${d.rule_text} ${d.description} ${d.scope_umo} ${d.tone} ${d.category || ""} ${d.id}`.toLowerCase();
     return hay.includes(q);
   });
 
@@ -126,8 +165,24 @@ function renderRows() {
       return td;
     };
 
-    addTd(day.name);
-    addTd(day.scope_umo ? day.scope_umo : "全局", "scope-cell");
+    const nameTd = document.createElement("td");
+    const nameSpan = document.createElement("div");
+    nameSpan.textContent = day.name;
+    nameTd.appendChild(nameSpan);
+    if (day.category && day.category !== "自定义") {
+      const sub = document.createElement("div");
+      sub.className = "name-sub";
+      sub.textContent = day.category;
+      nameTd.appendChild(sub);
+    }
+    if (day.builtin) {
+      const subId = document.createElement("div");
+      subId.className = "name-sub";
+      subId.textContent = `id: ${day.id}`;
+      nameTd.appendChild(subId);
+    }
+    tr.appendChild(nameTd);
+    addTd(day.builtin ? "内置" : (day.scope_umo ? day.scope_umo : "全局"), "scope-cell");
     addTd(day.rule_text || "");
 
     const toneTd = document.createElement("td");
@@ -139,7 +194,7 @@ function renderRows() {
 
     addTd(String(day.priority ?? 50));
     addTd(day.description || "", "desc-cell");
-    addTd(day.enabled ? "启用" : "停用");
+    addTd(day.enabled ? "启用" : (day.builtin ? "已停用(配置)" : "停用"));
 
     const actTd = document.createElement("td");
     actTd.className = "actions";
@@ -183,7 +238,15 @@ function renderRows() {
       }
     };
 
-    actTd.append(toggleBtn, editBtn, delBtn);
+    if (day.builtin) {
+      const copyBtn = document.createElement("button");
+      copyBtn.type = "button";
+      copyBtn.textContent = "复制 ID";
+      copyBtn.onclick = () => copyBuiltinId(day.id, day.name);
+      actTd.appendChild(copyBtn);
+    } else {
+      actTd.append(toggleBtn, editBtn, delBtn);
+    }
     tr.appendChild(actTd);
     tbody.appendChild(tr);
   }
@@ -225,6 +288,7 @@ function render(data) {
   state.allDays = Array.isArray(data.all_days) ? data.all_days : Array.isArray(data.days) ? data.days : [];
   state.globalDays = Array.isArray(data.global_days) ? data.global_days : state.allDays.filter((d) => !d.scope_umo);
   state.sessionDays = Array.isArray(data.session_days) ? data.session_days : state.allDays.filter((d) => Boolean(d.scope_umo));
+  state.builtinDays = Array.isArray(data.builtin_days) ? data.builtin_days : [];
 
   $("version").textContent = data.version || "-";
   $("builtin").textContent = `${data.builtin_count ?? "-"} 条`;
@@ -241,6 +305,7 @@ function render(data) {
   $("count-all").textContent = String(state.allDays.length);
   $("count-global").textContent = String(state.globalDays.length);
   $("count-session").textContent = String(state.sessionDays.length);
+  $("count-builtin").textContent = String(state.builtinDays.length);
 
   renderRows();
   renderUpcoming(data.upcoming);
@@ -305,6 +370,10 @@ if (!bridge) {
 
   $("search").oninput = (ev) => {
     state.search = ev.target.value || "";
+    renderRows();
+  };
+  $("category-filter").onchange = (ev) => {
+    state.categoryFilter = ev.target.value || "";
     renderRows();
   };
 

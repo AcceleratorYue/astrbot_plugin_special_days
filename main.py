@@ -57,7 +57,7 @@ from .core.store import CustomDayStore
 
 PLUGIN_NAME = "astrbot_plugin_special_days"
 LOG = f"[{PLUGIN_NAME}]"
-VERSION = "0.10.0"
+VERSION = "0.11.0"
 
 _HOLIDAY_REFRESH_INTERVAL_SECONDS = 24 * 3600
 
@@ -72,8 +72,8 @@ _HELP = """特殊日程用法：
 /特殊日 刷新节假日（管理员）
 /特殊日 帮助
 
-日期格式：7-21、每年 07-21、7月21日、周四、每周四、5月第2个周日、5月最后一个周一、农历八月十五（需 lunardate）、复活节、2026-11-11
-语气：festive(节日) / celebration(庆祝/生日) / solemn(纪念/庄重) / meme(玩梗) / neutral(普通)
+日期格式：7-21、每年 07-21、7月21日、周四、每周四、5月第2个周日、5月最后一个周一、12月倒数第二个周六、农历八月十五（需 lunardate）、复活节、2026-11-11
+语气：festive(节日) / celebration(庆祝/生日) / commemorate(纪念/缅怀) / solemn(庄重公祭) / meme(玩梗) / neutral(普通)
 示例：/特殊日 添加 10-17 星澜的生日 今天是星澜的生日！ celebration
 当前会话添加的日程只在本会话生效。"""
 
@@ -294,10 +294,29 @@ class SpecialDaysPlugin(Star):
             logger.debug("%s 拉取节假日失败 %s: %s", LOG, url, exc)
             return None
 
+    def _disabled_builtin_ids(self) -> set[str]:
+        raw = self.config.get("disabled_builtin_ids", [])
+        if isinstance(raw, str):
+            return {x.strip() for x in re.split(r"[\s,，、]+", raw) if x.strip()}
+        if isinstance(raw, (list, tuple, set)):
+            return {str(x).strip() for x in raw if str(x).strip()}
+        return set()
+
+    def _builtin_matches_on(self, target: date) -> list[dict[str, Any]]:
+        if not self._cfg_bool("enable_builtin", True):
+            return []
+        disabled = self._disabled_builtin_ids()
+        if not disabled:
+            return match_builtin(self.builtin_days, target)
+        return [
+            item
+            for item in match_builtin(self.builtin_days, target)
+            if str(item.get("id") or "") not in disabled
+        ]
+
     def _matches(self, current: date, scope_umo: str) -> list[dict[str, Any]]:
         matches: list[dict[str, Any]] = []
-        if self._cfg_bool("enable_builtin", True):
-            matches.extend(match_builtin(self.builtin_days, current))
+        matches.extend(self._builtin_matches_on(current))
         if self.store is not None:
             for item in self.store.list_for_scope(scope_umo):
                 try:
@@ -319,8 +338,8 @@ class SpecialDaysPlugin(Star):
         for offset in range(span):
             target = start + timedelta(days=offset)
             day_matches: list[dict[str, Any]] = []
-            if include_builtin and self._cfg_bool("enable_builtin", True):
-                day_matches.extend(match_builtin(self.builtin_days, target))
+            if include_builtin:
+                day_matches.extend(self._builtin_matches_on(target))
             if self.store is not None:
                 for item in self.store.list_for_scope(scope_umo):
                     try:
@@ -481,13 +500,13 @@ class SpecialDaysPlugin(Star):
         )
         lines = [f"今天的特殊日程（{current:%Y-%m-%d}）："]
         for item in ordered:
-            source = "自定义" if item.get("source") == "custom" else "内置"
+            category = str(item.get("category") or ("自定义" if item.get("source") == "custom" else "内置"))
             tone = normalize_tone(item.get("tone"))
             label = TONE_LABELS.get(tone, tone)
             desc = str(item.get("description") or "").strip()
             suffix = f"：{desc}" if desc else ""
             lines.append(
-                f"- [{source}] {item.get('name')}（{rule_to_text(item['rule'])} / {label}）{suffix}"
+                f"- [{category}] {item.get('name')}（{rule_to_text(item['rule'])} / {label}）{suffix}"
             )
         return "\n".join(lines)
 
@@ -655,14 +674,14 @@ class SpecialDaysPlugin(Star):
           - list：列出当前范围的自定义日程（含停用项，便于拿 day_id 修改/删除）。
         - 写入类动作：create 需要 name 和 date；update/delete 需要 day_id；默认只操作当前会话，scope="global" 仅管理员。
         - 清空描述：update 时传 clear_description=true（不传时留空 description 表示保持原描述不变）。
-        - tone 语气：festive（节日）、celebration（生日/庆祝/周年）、solemn（纪念/庄重，会压制同日玩梗）、meme（玩梗）、neutral（普通）。
+        - tone 语气：festive（节日/祝福）、celebration（生日/庆祝/周年）、commemorate（纪念/缅怀/崇敬，适合伟人诞辰与历史事件纪念，会压制同日玩梗但不触发不庆祝禁令）、solemn（庄重公祭/烈士纪念日，会压制玩梗并提示不庆祝）、meme（玩梗）、neutral（普通背景）。
 
         Args:
             action(string): create、update、delete、list、today、upcoming 之一。
             name(string): 日程名称，例如“星澜的生日”“项目纪念日”。
             date(string): 日期规则，例如 7-21、每年 07-21、7月21日、周四、5月第2个周日、5月最后一个周一、农历八月十五、复活节、2026-11-11。
             description(string): 简短说明，最多 160 字。
-            tone(string): festive、celebration、solemn、meme、neutral 或 中文别名（节日/生日/庆祝/纪念/玩梗/普通）。
+            tone(string): festive、celebration、commemorate、solemn、meme、neutral 或中文别名（节日/生日/庆祝/缅怀/纪念/玩梗/普通）。
             day_id(string): update/delete 时的日程 ID（从 list 获取）。
             scope(string): session（当前会话，默认）或 global（全局，仅管理员）。
             enabled(string): update 时填 true/false；留空不修改启用状态。
@@ -921,11 +940,41 @@ class SpecialDaysPlugin(Star):
                 )
             ],
             "upcoming": self._upcoming_matches(days=14, scope_umo="")[:15],
+            "disabled_builtin_ids": sorted(self._disabled_builtin_ids()),
+            "builtin_days": self._webui_builtin_payload(),
             "days": global_days,  # 兼容旧前端读取
             "global_days": global_days,
             "session_days": session_days,
             "all_days": days,
         }
+
+    def _webui_builtin_payload(self) -> list[dict[str, Any]]:
+        disabled = self._disabled_builtin_ids()
+        items = []
+        for item in self.builtin_days:
+            rule = item.get("rule") or {}
+            tone = normalize_tone(item.get("tone"))
+            category = str(item.get("category") or (
+                "法定节假日" if str(item.get("id") or "").startswith("cn_")
+                else ("农历节日" if str(item.get("id") or "").startswith("lunar_") else "内置常规")
+            ))
+            items.append({
+                "id": str(item.get("id") or ""),
+                "name": str(item.get("name") or ""),
+                "rule": rule,
+                "rule_text": rule_to_text(rule),
+                "rule_input": _rule_to_input(rule),
+                "tone": tone,
+                "tone_label": TONE_LABELS.get(tone, "普通"),
+                "category": category,
+                "description": str(item.get("description") or ""),
+                "priority": int(item.get("priority", 50) or 50),
+                "scope_umo": "",
+                "enabled": str(item.get("id") or "") not in disabled,
+                "builtin": True,
+            })
+        items.sort(key=lambda x: (x["category"], x["id"]))
+        return items
 
     async def _webui_state(self):
         if self.store is None:
@@ -1101,6 +1150,8 @@ class SpecialDaysPlugin(Star):
             "priority": int(item.get("priority", 50)),
             "scope_umo": str(item.get("scope_umo") or ""),
             "enabled": bool(item.get("enabled", True)),
+            "category": str(item.get("category") or "自定义"),
+            "builtin": False,
         }
 
     def _webui_audit(self, action: str, detail: dict[str, Any]) -> None:

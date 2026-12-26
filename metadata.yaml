@@ -9,9 +9,11 @@ desc: |-
   不额外调用 LLM，不修改消息链，不写对话历史。
 
   内置公历、农历节日（2025-2036）、中国法定节假日/调休（2025-2027 快照 + 自动更新）、
-  第 N/最后一个星期几和复活节；支持 celebration（生日/庆祝/周年）等 5 档语气分类、
+  伟人诞辰与先贤纪念、重大历史事件纪念日（七七事变、烈士纪念日、抗美援朝等）、
+  主题日（世界水日/中国水周等）与高考/考研/国考/四六级考试日程、
+  第 N 个/最后一个/倒数第 N 个星期几与复活节；支持 festive（节日祝福）、celebration（生日/庆祝）、commemorate（纪念/缅怀/崇敬）、solemn（庄重公祭）、meme（玩梗）、neutral（普通）6 档语气分类、
   当前会话与全局日程、未来 N 天预告、LLM 工具和符合 AstrBot 4.30+ 规范的 WebUI 管理页。
-version: 0.10.0
+version: 0.11.0
 author: AcceleratorYue
 repo: https://github.com/AcceleratorYue/astrbot_plugin_special_days
 astrbot_version: ">=4.24,<5"

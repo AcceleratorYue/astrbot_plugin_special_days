@@ -58,7 +58,7 @@
     "description": "纪念日压制玩梗日",
     "type": "bool",
     "default": true,
-    "hint": "同一天出现 solemn 纪念/庄重日时，自动丢弃 meme 玩梗日，避免不当玩笑。"
+    "hint": "同一天出现 solemn（庄重公祭）或 commemorate（纪念/缅怀）日程时，自动丢弃 meme 玩梗日，避免不当玩笑。"
   },
   "custom_overrides_builtin": {
     "description": "自定义同日同名覆盖内置",
@@ -89,5 +89,11 @@
     "type": "string",
     "default": "",
     "hint": "留空使用 NateScarlet/holiday-cn；仅支持 http/https，可用 {year} 占位符。"
+  },
+  "disabled_builtin_ids": {
+    "description": "停用的内置日程 ID 列表",
+    "type": "list",
+    "default": [],
+    "hint": "填入要单独关闭的内置/纪念日条目 ID（如 birth_jinyong、theme_world_water_day），内置 ID 可在 WebUI 的「内置日程」页查看或复制。"
   }
 }
