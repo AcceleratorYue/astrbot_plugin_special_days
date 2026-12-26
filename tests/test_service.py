@@ -1,4 +1,3 @@
-import asyncio
 import sys
 import tempfile
 import unittest
@@ -12,13 +11,18 @@ PLUGINS_DIR = ROOT.parent
 if str(PLUGINS_DIR) not in sys.path:
     sys.path.insert(0, str(PLUGINS_DIR))
 
-from astrbot.core.star.plugin_service import PluginServiceRegistry
-from astrbot.core.star.star import StarMetadata
-from astrbot.core.utils.plugin_scope import plugin_scope
+try:
+    from astrbot.core.star.plugin_service import PluginServiceRegistry
+    from astrbot.core.star.star import StarMetadata
+    from astrbot.core.utils.plugin_scope import plugin_scope
+    import astrbot_plugin_special_days.main as sd_main  # type: ignore
 
-import astrbot_plugin_special_days.main as sd_main  # type: ignore
+    HAS_ASTRBOT = True
+except ModuleNotFoundError:
+    HAS_ASTRBOT = False
 
 
+@unittest.skipUnless(HAS_ASTRBOT, "requires astrbot runtime package")
 class SpecialDaysServiceTests(unittest.IsolatedAsyncioTestCase):
     async def test_provide_special_days_service_and_webui_delete_session_day(self) -> None:
         reg = PluginServiceRegistry()
